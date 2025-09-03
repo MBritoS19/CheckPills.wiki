@@ -1,6 +1,6 @@
 ## 2 REQUISITOS FUNCIONAIS
 
-### 2.1 RF-UC01 – Exibir Lista de Medicamentos na Tela Inicial
+### 2.1 RF-UC01 – Exibir lista de medicamentos na tela inicial
 
 | Campo | Descrição |
 |-------|-----------|
@@ -15,7 +15,7 @@
 | **Pós-condição** | A tela inicial é exibida com a lista de medicamentos ordenada ou, se vazia, com o estado vazio. |
 | **Efeitos colaterais** | Nenhum. Em caso de falha de leitura, uma mensagem de erro é exibida com opção de tentar novamente. |
 
-### 2.2 RF-UC02 – Cadastrar Novo Medicamento
+### 2.2 RF-UC02 – Cadastrar novo medicamento
 
 | Campo | Descrição |
 |-------|-----------|
@@ -30,7 +30,7 @@
 | **Pós-condição** | Um novo registro de medicamento é criado no banco de dados e o usuário é redirecionado para a tela inicial onde o novo medicamento aparece na lista ordenada. |
 | **Efeitos colaterais** | Em caso de falha na validação, os campos problemáticos são destacados em vermelho com mensagens de erro. Em caso de falha na persistência, é exibido *SnackBar* com mensagem "Falha ao salvar o medicamento. Tente novamente" e o usuário permanece na última tela com os dados preservados. |
 
-### 2.3 RF-UC03 – Excluir Medicamento
+### 2.3 RF-UC03 – Excluir medicamento
 
 | Campo | Descrição |
 |-------|-----------|
@@ -45,7 +45,7 @@
 | **Pós-condição** | O medicamento é removido do banco e da tela inicial. |
 | **Efeitos colaterais** | Nenhum. Caso a exclusão falhe, o sistema exibe mensagem de erro e mantém o medicamento na lista. |
 
-### 2.4 RF-UC04 – Editar Medicamento
+### 2.4 RF-UC04 – Editar medicamento
 
 | Campo | Descrição |
 |-------|-----------|
