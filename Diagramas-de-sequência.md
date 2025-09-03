@@ -10,8 +10,8 @@
 
 ### 6.3 DS-03 - Excluir medicamento (UC03)
 
-TEM QUE INSERIR
+<img width="574" height="539" alt="WhatsApp Image 2025-09-03 at 16 09 31" src="https://github.com/user-attachments/assets/1220a42f-f253-46d9-b8ca-523653490daa" />
 
 ### 6.4 DS-04 - Editar medicamento (UC04)
 
-TEM QUE INSERIR
+<img width="817" height="582" alt="WhatsApp Image 2025-09-03 at 16 09 30" src="https://github.com/user-attachments/assets/37c00cf1-7e65-4a9d-96f4-e37d4dac67e0" />
