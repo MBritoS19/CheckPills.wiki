@@ -2,7 +2,7 @@
 
 ### 4.1 Diagrama relacional
 
-TEM QUE INSERIR AQUI
+<img width="346" height="551" alt="WhatsApp Image 2025-09-03 at 16 43 16" src="https://github.com/user-attachments/assets/b66b4ad6-25c8-4684-8e4c-86f3cf9d8629" />
 
 ### 4.2 Dicionário de dados (SQL)
 
