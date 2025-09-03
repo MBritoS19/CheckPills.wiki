@@ -1,6 +1,6 @@
 ## 3 DIAGRAMA DE CLASSES E DICIONÁRIO DE DADOS (ORIENTADO A OBJETOS)
 
-### 3.1 Diagrama de Classes
+### 3.1 Diagrama de classes
 
 <img width="1084" height="1280" alt="WhatsApp Image 2025-09-03 at 15 36 24" src="https://github.com/user-attachments/assets/0659e5e5-78a6-4c19-8bd2-52f67105257f" />
 
