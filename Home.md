@@ -4,4 +4,4 @@
 ## [Diagrama relacional (SQL) e dicionário de dados (SQL)](https://github.com/MBritoS19/CheckPills/wiki/Diagrama-relacional-(SQL)-e-dicion%C3%A1rio-de-dados-(SQL))
 ## [Requisitos não funcionais (RNF)](https://github.com/MBritoS19/CheckPills/wiki/Requisitos-n%C3%A3o-funcionais-(RNF))
 ## [Diagramas de sequência](https://github.com/MBritoS19/CheckPills/wiki/Diagramas-de-sequ%C3%AAncia)
-## [Declaração de comunidade](Declaração-da-comunidade)
+## [Declaração de comunidade](https://github.com/MBritoS19/CheckPills/wiki/Declara%C3%A7%C3%A3o-de-comunidade)
