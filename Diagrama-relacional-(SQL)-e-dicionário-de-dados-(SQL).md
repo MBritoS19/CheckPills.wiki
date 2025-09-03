@@ -1,12 +1,12 @@
 ## 4 DIAGRAMA RELACIONAL (SQL) E DICIONÁRIO DE DADOS (SQL)
 
-### 4.1 Diagrama Relacional
+### 4.1 Diagrama relacional
 
 TEM QUE INSERIR AQUI
 
-### 4.2 Dicionário de Dados (SQL)
+### 4.2 Dicionário de dados (SQL)
 
-| Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
+| Campo (Coluna) | Tipo | Nulável | Chave | Regras/observações |
 |----------------|------|---------|-------|-------------------|
 | id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Chave primária com auto incremento |
 | nome | TEXT | Não | - | Nome do medicamento. Não pode ser NULL |
