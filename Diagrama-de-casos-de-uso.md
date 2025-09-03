@@ -1,4 +1,4 @@
-## DIAGRAMA DE CASOS DE USO
+## 1 DIAGRAMA DE CASOS DE USO
 
 ### 1.1 Atores
 
