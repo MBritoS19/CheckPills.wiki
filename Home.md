@@ -1,3 +1,4 @@
 ## [Diagramas de casos de uso](https://github.com/MBritoS19/CheckPills/wiki/Diagrama-de-casos-de-uso)
 ## [Requisitos funcionais](https://github.com/MBritoS19/CheckPills/wiki/Requisitos-funcionais)
 ## [Diagrama de classes e dicionário de dados (Orientado a objetos)](https://github.com/MBritoS19/CheckPills/wiki/Diagrama-de-classes-e-dicion%C3%A1rio-de-dados-(Orientado-a-objetos))
+## [Diagrama relacional (SQL) e dicionário de dados (SQL)](https://github.com/MBritoS19/CheckPills/wiki/Diagrama-relacional-(SQL)-e-dicion%C3%A1rio-de-dados-(SQL))
