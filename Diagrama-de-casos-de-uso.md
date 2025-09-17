@@ -8,7 +8,7 @@ O único ator neste sistema é o próprio usuário, que utiliza o sistema de for
 
 ## 1.1 Atores
 
-### **Usuário:** Pessoa responsável por gerenciar medicamentos através da aplicação móvel. Pode cadastrar, visualizar, editar e excluir medicamentos de sua lista pessoal. Também pode criar e gerenciar múltiplos perfis para diferentes pessoas (familiares, pacientes), mantendo os dados de medicamentos separados por perfil. Não possui restrições de acesso dentro do sistema.
+**Usuário:** Pessoa responsável por gerenciar medicamentos através da aplicação móvel. Pode cadastrar, visualizar, editar e excluir medicamentos de sua lista pessoal. Também pode criar e gerenciar múltiplos perfis para diferentes pessoas (familiares, pacientes), mantendo os dados de medicamentos separados por perfil. Não possui restrições de acesso dentro do sistema.
 
 ## 1.2 Casos de Uso
 
