@@ -1,6 +1,6 @@
 ## 2 REQUISITOS FUNCIONAIS
 
-## 2.1 RF-UC01 - Exibir Lista de Medicamentos na Tela Inicial
+### 2.1 RF-UC01 - Exibir Lista de Medicamentos na Tela Inicial
 
 **Identificador:** RF-UC01
 
@@ -8,7 +8,7 @@
 
 **Ator primário:** Usuário
 
-### 2.1.1 Interessados e seus Interesses
+#### 2.1.1 Interessados e seus Interesses
 
 - **Usuário:** Visualizar de forma clara e imediata todos os medicamentos cadastrados, com foco nos que devem ser ministrados no dia atual e seus horários.
 - **Sistema:** Recuperar os dados da tabela `prescriptions` do banco SQLite local, consultar especificamente os campos `id`, `name`, `dose_description`, `type`, `first_dose_time` e renderizar a interface de forma performática e acessível.
@@ -63,43 +63,7 @@ O usuário abre o aplicativo ou navega para a tela inicial (Home).
 
 **CA01:** Dado que 3 medicamentos estão cadastrados na tabela `prescriptions`, ao abrir o aplicativo, a home deve listar 3 cartões, ordenados por `first_dose_time`.
 
-**CA02:** Dado que a tabela `prescriptions` está vazia, ao abrir o aplicativo, a home deve exibir o estado vazio com o botão "Adicionar medicamento".
-
-**CA03:** Dado um medicamento na lista, ao arrastar seu cartão para a esquerda até revelar totalmente o ícone de lixeira e soltar, o diálogo de confirmação de exclusão deve ser exibido. Ao confirmar, o registro deve ser removido da tabela `prescriptions` usando `DELETE FROM prescriptions WHERE id = ?`.
-
-**CA04:** O aplicativo deve executar os passos 1 a 5 do fluxo principal corretamente com o dispositivo em modo avião (*offline*).
-
-## 2.2 RF-UC02 – Cadastrar novo medicamento
-
-| Campo | Descrição |
-|-------|-----------|
-| **Função** | Permite o cadastro de novos medicamentos no sistema através de um fluxo *wizard* de múltiplas telas. |
-| **Descrição** | Realiza o cadastro completo de um novo medicamento no sistema, coletando todas as informações necessárias através de um fluxo sequencial de telas especializadas, validando os dados e persistindo no banco de dados local. |
-| **Entradas** | Nome do medicamento (texto, máximo 100 caracteres), tipo (seleção: comprimido, injeção, gotas, líquido, inalação, pó, outros), dosagem por dose (texto livre), doses em estoque (número inteiro >= 0), primeiro horário (formato HH:MM), intervalo entre doses (seleção em horas), duração do tratamento (número inteiro >= 0 dias ou uso constante). |
-| **Origem** | Formulários de entrada distribuídos em 6 telas do fluxo *wizard*. |
-| **Saída** | Confirmação de cadastro realizado e redirecionamento para a tela inicial com o novo medicamento visível na lista. |
-| **Destino** | Banco de dados SQLite local (tabela prescriptions) e tela inicial (Home). |
-| **Ação** | O usuário toca no botão "Adicionar Medicamento" na tela inicial. O sistema apresenta o fluxo *wizard*: Tela 1 - seleção do nome e tipo; Tela 2 - inserção da dosagem; Tela 3 - quantidade em estoque; Tela 4 - horário da primeira dose; Tela 5 - intervalo entre doses; Tela 6 - duração do tratamento. Em cada tela, o usuário pode navegar com "Próximo"/"Anterior". Na última tela, ao tocar "Concluir", o sistema valida todos os dados, executa comando INSERT na tabela prescriptions e retorna à tela inicial com a lista atualizada. |
-| **Pré-condição** | O aplicativo está na tela inicial (Home) e o banco de dados SQLite está acessível para escrita. A tabela prescriptions existe no banco de dados. |
-| **Pós-condição** | Um novo registro de medicamento é criado na tabela prescriptions e o usuário é redirecionado para a tela inicial onde o novo medicamento aparece na lista ordenada. |
-| **Efeitos colaterais** | Em caso de falha na validação, os campos problemáticos são destacados em vermelho com mensagens de erro. Em caso de falha na persistência, é exibido *SnackBar* com mensagem "Falha ao salvar o medicamento. Tente novamente" e o usuário permanece na última tela com os dados preservados. |
-
-## 2.3 RF-UC03 – Excluir medicamento
-
-| Campo | Descrição |
-|-------|-----------|
-| **Função** | Permitir a exclusão de um medicamento cadastrado. |
-| **Descrição** | O usuário pode remover medicamentos que não deseja mais manter na lista. A exclusão remove o registro da tabela prescriptions no banco local e atualiza a tela inicial. |
-| **Entradas** | Seleção do cartão de medicamento e gesto de exclusão (swipe left) para revelar ícone de lixeira. |
-| **Origem** | Lista de medicamentos exibida na tela inicial (consulta: SELECT id, name, dose_description, type, first_dose_time FROM prescriptions ORDER BY first_dose_time ASC). |
-| **Saída** | Mensagem de confirmação de exclusão. Após confirmação, o medicamento é removido da lista e da tabela prescriptions usando DELETE FROM prescriptions WHERE id = ?. |
-| **Destino** | Tela inicial (Home) com lista atualizada. |
-| **Ação** | O usuário arrasta o cartão de medicamento para a esquerda até revelar totalmente o ícone de lixeira. O sistema exibe um diálogo de confirmação: "Deseja excluir este medicamento?". O usuário confirma tocando "Sim". O sistema executa DELETE FROM prescriptions WHERE id = ? e remove o registro. A tela inicial é atualizada e o medicamento não aparece mais na lista. |
-| **Pré-condição** | O medicamento deve estar previamente cadastrado na tabela prescriptions. O banco SQLite deve estar acessível para escrita. |
-| **Pós-condição** | O medicamento é removido da tabela prescriptions e não é mais exibido na tela inicial. |
-| **Efeitos colaterais** | Nenhum. Caso a exclusão falhe (SQLException), o sistema exibe SnackBar com "Erro ao excluir medicamento. Tente novamente" e mantém o medicamento na lista. |
-
-### 2.4 RF-UC04 – Editar medicamento
+**CA02:** Dado que a tabela `prescriptions` está vazia, ao abrir o aplicativo, a home deve exibir### 2.4 RF-UC04 – Editar medicamento
 
 | Campo | Descrição |
 |-------|-----------|
@@ -113,5 +77,35 @@ O usuário abre o aplicativo ou navega para a tela inicial (Home).
 | **Pré-condição** | O medicamento deve estar previamente cadastrado na tabela prescriptions. O banco SQLite deve estar acessível para leitura e escrita. |
 | **Pós-condição** | O medicamento é atualizado na tabela prescriptions com novo timestamp em updated_at. A lista da Home exibe os dados modificados. |
 | **Efeitos colaterais** | Nenhum. Caso a edição falhe (SQLException), os dados antigos permanecem inalterados e um SnackBar com "Falha ao atualizar medicamento. Tente novamente" é exibido. |
+
+### 2.5 RF-UC05 – Gerenciar perfis
+
+| Campo | Descrição |
+|-------|-----------|
+| **Função** | Permitir o gerenciamento completo de perfis de usuário para organizar medicamentos por pessoa. |
+| **Descrição** | O usuário pode criar, editar e excluir perfis para diferentes pessoas que necessitam de medicamentos, mantendo as informações de cada uma separadas. A exclusão de perfil requer autenticação local (biometria, PIN) e remove todos os medicamentos associados através de CASCADE DELETE. |
+| **Entradas** | Nome do perfil (texto, máximo 50 caracteres), foto do perfil (opcional, caminho de arquivo de imagem). Para exclusão: confirmação de autenticação biométrica ou PIN do dispositivo. |
+| **Origem** | Tela de gerenciamento de perfis acessada via menu principal. Dados carregados com SELECT id, name, photo_path, created_at FROM profiles ORDER BY created_at DESC. |
+| **Saída** | Registro criado/atualizado na tabela profiles usando INSERT/UPDATE. Para exclusão: DELETE FROM profiles WHERE id = ? (com CASCADE para prescriptions). |
+| **Destino** | Tabela profiles no banco SQLite local. Em exclusão, também afeta tabela prescriptions (medicamentos associados removidos). |
+| **Ação** | O usuário acessa "Gerenciar Perfis" no menu. O sistema executa SELECT id, name, photo_path, created_at FROM profiles ORDER BY created_at DESC e exibe lista ou estado vazio. Para criar: usuário toca "Adicionar Perfil", preenche formulário (nome obrigatório, foto opcional) e confirma. Sistema executa INSERT INTO profiles (name, photo_path, created_at, updated_at) VALUES (?, ?, ?, ?). Para editar: usuário seleciona perfil existente, modifica dados e confirma. Sistema executa UPDATE profiles SET name=?, photo_path=?, updated_at=? WHERE id=?. Para excluir: usuário seleciona perfil e toca "Excluir". Sistema solicita autenticação local (biometria/PIN). Após confirmação, executa DELETE FROM profiles WHERE id=? (CASCADE remove medicamentos). |
+| **Pré-condição** | O aplicativo está na tela de gerenciamento de perfis. O banco SQLite está acessível para leitura e escrita. As tabelas profiles e prescriptions existem com FOREIGN KEY configurada. |
+| **Pós-condição** | Perfil criado/atualizado na tabela profiles com timestamps apropriados. Para exclusão: perfil e todos medicamentos associados (profile_id = ?) removidos do banco. Lista de perfis atualizada na interface. |
+| **Efeitos colaterais** | Para exclusão com falha na autenticação: SnackBar "Autenticação necessária para excluir perfil" e operação cancelada. Para falha na persistência: SnackBar "Falha ao salvar perfil. Tente novamente" e dados preservados no formulário. |
+
+### 2.6 RF-UC06 – Marcar dose como tomada
+
+| Campo | Descrição |
+|-------|-----------|
+| **Função** | Permitir que o usuário marque uma dose de medicamento como administrada. |
+| **Descrição** | O usuário pode registrar que tomou uma dose específica de um medicamento, atualizando o status na tabela dose_events e registrando o horário real de administração para controle de adesão ao tratamento. |
+| **Entradas** | Confirmação da administração da dose e timestamp atual do sistema para registrar horário real da tomada. |
+| **Origem** | Lista de medicamentos na tela inicial ou notificações de lembrete. Query: SELECT id FROM dose_events WHERE prescription_id = ? AND status = 'pendente' AND scheduled_time <= NOW() ORDER BY scheduled_time ASC LIMIT 1. |
+| **Saída** | Registro atualizado na tabela dose_events com status alterado para 'tomada' e taken_time preenchido. |
+| **Destino** | Tabela dose_events no banco SQLite local. |
+| **Ação** | O usuário visualiza medicamento com dose pendente na lista e toca no botão "Marcar como tomada" ou confirma através de notificação. O sistema identifica o próximo evento de dose pendente com SELECT id, scheduled_time FROM dose_events WHERE prescription_id = ? AND status = 'pendente' ORDER BY scheduled_time ASC LIMIT 1. O sistema executa UPDATE dose_events SET status = 'tomada', taken_time = ?, updated_at = ? WHERE id = ?. O sistema atualiza visualmente o status do medicamento na interface e pode decrementar estoque se configurado. |
+| **Pré-condição** | Deve existir ao menos um evento de dose com status 'pendente' na tabela dose_events para o medicamento selecionado. O banco SQLite deve estar acessível para escrita. |
+| **Pós-condição** | O evento de dose é atualizado com status 'tomada', taken_time com timestamp atual e updated_at atualizado. A interface reflete a mudança de status do medicamento. |
+| **Efeitos colaterais** | Nenhum. Em caso de falha na atualização (SQLException), o sistema exibe SnackBar "Falha ao registrar dose. Tente novamente" e mantém status anterior. |
 
 ---
