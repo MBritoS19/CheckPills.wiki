@@ -1,22 +1,70 @@
 ## 1 DIAGRAMA DE CASOS DE USO
 
+Os casos de uso descrevem o comportamento básico do sistema. A figura abaixo exibe o diagrama de casos de uso do sistema.
+
+![Diagrama de caso de uso](https://github.com/user-attachments/assets/5974eecc-2aa2-42c4-868a-2836ad06be82)
+
+O único ator neste sistema é o próprio usuário, que utiliza o sistema de forma irrestrita para gerenciar seus medicamentos pessoais. O usuário é qualquer pessoa que necessite controlar a administração de medicamentos, podendo ser um paciente, cuidador ou profissional de saúde responsável pelo acompanhamento terapêutico.
+
 ### 1.1 Atores
 
-**Ator principal:** Usuário
+**Usuário:** Pessoa responsável por gerenciar medicamentos através da aplicação móvel. Pode cadastrar, visualizar, editar e excluir medicamentos de sua lista pessoal. Também pode criar e gerenciar múltiplos perfis para diferentes pessoas (familiares, pacientes), mantendo os dados de medicamentos separados por perfil. Não possui restrições de acesso dentro do sistema.
 
-### 1.2 Casos de uso
+### 1.2 Casos de Uso
 
-O sistema contempla os seguintes casos de uso principais:
+**1. Exibir lista de medicamentos**
+O usuário visualiza todos os medicamentos cadastrados na tela inicial do aplicativo.
 
-- **UC01:** Exibir lista de medicamentos na tela inicial
-- **UC02:** Cadastrar novo medicamento
-- **UC03:** Excluir medicamento
-- **UC04:** Editar medicamento
+Este caso de uso ocorre quando o usuário abre o aplicativo ou navega para a tela inicial, necessitando visualizar seus medicamentos cadastrados com informações de horários e dosagens.
 
-<img width="558" height="645" alt="Captura de tela 2025-09-01 201712" src="https://github.com/user-attachments/assets/3a94c744-094d-4be7-b4c4-2c4fa6d0562a" />
-<img width="596" height="617" alt="Captura de tela 2025-09-01 201739" src="https://github.com/user-attachments/assets/29653c17-a404-496f-94aa-0882d3da53c3" />
-<img width="542" height="605" alt="WhatsApp Image 2025-09-03 at 15 21 11" src="https://github.com/user-attachments/assets/81bf9ecd-82b8-4b8b-a2c1-43c293026641" />
-<img width="484" height="273" alt="WhatsApp Image 2025-09-03 at 15 21 10" src="https://github.com/user-attachments/assets/6f3e499d-880b-43c2-9865-2e896707dc89" />
+**Autores:** Usuário
 
+**Pré-condição:** O aplicativo deve estar instalado e iniciado, com acesso ao banco de dados SQLite local.
 
+**Pós-condição:** O sistema exibe a lista de medicamentos ordenada por horário da próxima dose, ou apresenta estado vazio caso não existam medicamentos cadastrados.
 
+**2. Cadastrar novo medicamento**
+O usuário informa os dados de um novo medicamento para ser adicionado ao sistema.
+
+Este caso de uso ocorre quando o usuário deseja registrar um novo medicamento em seu tratamento, fornecendo informações sobre nome, tipo, dosagem, estoque, horários e duração.
+
+**Autores:** Usuário
+
+**Pré-condição:** O usuário deve estar na tela inicial e ter acesso de escrita ao banco de dados local.
+
+**Pós-condição:** O sistema persiste o novo medicamento no banco SQLite e atualiza a lista na tela inicial com o novo registro.
+
+**3. Excluir medicamento**
+O usuário remove um medicamento específico de sua lista.
+
+Este caso de uso ocorre quando o usuário não precisa mais de um medicamento cadastrado e deseja removê-lo permanentemente do sistema.
+
+**Autores:** Usuário
+
+**Pré-condição:** Deve existir ao menos um medicamento cadastrado na lista.
+
+**Pós-condição:** O medicamento é removido do banco de dados e a lista é atualizada na interface.
+
+**4. Editar medicamento**
+O usuário modifica as informações de um medicamento já cadastrado.
+
+Este caso de uso ocorre quando o usuário precisa alterar dados como dosagem, horários ou duração do tratamento de um medicamento existente.
+
+**Autores:** Usuário
+
+**Pré-condição:** Deve existir ao menos um medicamento cadastrado na lista.
+
+**Pós-condição:** As informações do medicamento são atualizadas no banco de dados e refletidas na interface.
+
+**5. Gerenciar perfis**
+O usuário cria, edita e remove perfis para diferentes pessoas que utilizam medicamentos.
+
+Este caso de uso ocorre quando o usuário precisa gerenciar medicamentos para múltiplas pessoas (família, pacientes), mantendo os dados separados por perfil.
+
+**Autores:** Usuário
+
+**Pré-condição:** O aplicativo está instalado e o usuário tem acesso às funcionalidades de perfil.
+
+**Pós-condição:** Perfis são criados, modificados ou removidos conforme solicitado, com todos os medicamentos associados gerenciados adequadamente.
+
+---
