@@ -1,4 +1,4 @@
-## 1 DIAGRAMA DE CASOS DE USO
+# 1 DIAGRAMA DE CASOS DE USO
 
 Os casos de uso descrevem o comportamento básico do sistema. A figura abaixo exibe o diagrama de casos de uso do sistema.
 
@@ -6,13 +6,13 @@ Os casos de uso descrevem o comportamento básico do sistema. A figura abaixo ex
 
 O único ator neste sistema é o próprio usuário, que utiliza o sistema de forma irrestrita para gerenciar seus medicamentos pessoais. O usuário é qualquer pessoa que necessite controlar a administração de medicamentos, podendo ser um paciente, cuidador ou profissional de saúde responsável pelo acompanhamento terapêutico.
 
-### 1.1 Atores
+## 1.1 Atores
 
-**Usuário:** Pessoa responsável por gerenciar medicamentos através da aplicação móvel. Pode cadastrar, visualizar, editar e excluir medicamentos de sua lista pessoal. Também pode criar e gerenciar múltiplos perfis para diferentes pessoas (familiares, pacientes), mantendo os dados de medicamentos separados por perfil. Não possui restrições de acesso dentro do sistema.
+### **Usuário:** Pessoa responsável por gerenciar medicamentos através da aplicação móvel. Pode cadastrar, visualizar, editar e excluir medicamentos de sua lista pessoal. Também pode criar e gerenciar múltiplos perfis para diferentes pessoas (familiares, pacientes), mantendo os dados de medicamentos separados por perfil. Não possui restrições de acesso dentro do sistema.
 
-### 1.2 Casos de Uso
+## 1.2 Casos de Uso
 
-**1. Exibir lista de medicamentos**
+### **1. Exibir lista de medicamentos**
 O usuário visualiza todos os medicamentos cadastrados na tela inicial do aplicativo.
 
 Este caso de uso ocorre quando o usuário abre o aplicativo ou navega para a tela inicial, necessitando visualizar seus medicamentos cadastrados com informações de horários e dosagens.
