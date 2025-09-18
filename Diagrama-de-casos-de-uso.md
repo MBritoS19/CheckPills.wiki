@@ -67,4 +67,26 @@ Este caso de uso ocorre quando o usuário precisa gerenciar medicamentos para m�
 
 **Pós-condição:** Perfis são criados, modificados ou removidos conforme solicitado, com todos os medicamentos associados gerenciados adequadamente.
 
+**6. Marcar dose como tomada**
+O usuário registra que administrou uma dose específica de medicamento.
+
+Este caso de uso ocorre quando o usuário toma um medicamento e deseja registrar a administração para controle de adesão.
+
+**Autores:** Usuário
+
+**Pré-condição:** Deve existir um evento de dose pendente para o medicamento.
+
+**Pós-condição:** A dose é marcada como tomada com registro de timestamp real.
+
+**7. Marcar dose como pulada**
+O usuário registra que escolheu não tomar uma dose específica de medicamento.
+
+Este caso de uso ocorre quando o usuário decide intencionalmente não administrar uma dose programada.
+
+**Autores:** Usuário
+
+**Pré-condição:** Deve existir um evento de dose pendente para o medicamento.
+
+**Pós-condição:** A dose é marcada como pulada para rastreamento de adesão.
+
 ---
