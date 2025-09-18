@@ -2,7 +2,7 @@
 
 ## 3.1 Diagrama de Classes
 
-*Observação: A imagem do diagrama de classes UML deve ser inserida aqui, mostrando as relações entre todas as classes do sistema, incluindo a integração completa com a classe Profile e suas associações.*
+![WhatsApp Image 2025-09-17 at 19 38 08 (1)](https://github.com/user-attachments/assets/5571ef0d-e7d2-417b-ae56-58100ab170a7)
 
 O sistema utiliza uma arquitetura em camadas com as seguintes classes principais:
 
