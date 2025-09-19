@@ -5,4 +5,4 @@
 ## [Requisitos não funcionais (RNF)](https://github.com/MBritoS19/CheckPills/wiki/Requisitos-n%C3%A3o-funcionais-(RNF))
 ## [Diagramas de sequência](https://github.com/MBritoS19/CheckPills/wiki/Diagramas-de-sequ%C3%AAncia)
 ## [Declaração de comunidade](https://github.com/MBritoS19/CheckPills/wiki/Declara%C3%A7%C3%A3o-de-comunidade)
-## [incremento 2.md](https://github.com/user-attachments/files/22435861/incremento.2.md)
+
