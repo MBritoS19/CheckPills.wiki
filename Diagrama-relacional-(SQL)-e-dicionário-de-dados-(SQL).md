@@ -2,55 +2,6 @@
 
 ## 4.1 Diagrama entidade-relacionamento
 
-erDiagram
-    USERS {
-        INTEGER id PK "PRIMARY KEY AUTOINCREMENT"
-        TEXT name "NOT NULL"
-        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
-    }
-    
-    USER_SETTINGS {
-        INTEGER user_id PK,FK "REFERENCES users(id) CASCADE"
-        TEXT standard_pill_type "NULLABLE"
-        BOOLEAN dark_mode "DEFAULT FALSE"
-        INTEGER refill_reminder "DEFAULT 5"
-        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
-        DATETIME updated_at "DEFAULT CURRENT_TIMESTAMP"
-    }
-    
-    PRESCRIPTIONS {
-        INTEGER id PK "PRIMARY KEY AUTOINCREMENT"
-        INTEGER user_id FK "REFERENCES users(id) CASCADE"
-        TEXT name "NOT NULL"
-        TEXT dose_description "NOT NULL"
-        TEXT type "NOT NULL"
-        INTEGER stock "NOT NULL"
-        INTEGER interval_value "DEFAULT 8"
-        TEXT interval_unit "DEFAULT 'Horas'"
-        BOOLEAN is_continuous "NOT NULL"
-        INTEGER duration_treatment "NULLABLE"
-        TEXT unit_treatment "NULLABLE"
-        DATETIME first_dose_time "NOT NULL"
-        TEXT notes "NULLABLE"
-        TEXT image_path "NULLABLE"
-        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
-        DATETIME updated_at "DEFAULT CURRENT_TIMESTAMP"
-    }
-    
-    DOSE_EVENTS {
-        INTEGER id PK "PRIMARY KEY AUTOINCREMENT"
-        INTEGER prescription_id FK "REFERENCES prescriptions(id) CASCADE"
-        DATETIME scheduled_time "NOT NULL"
-        DATETIME taken_time "NULLABLE"
-        INTEGER status "DEFAULT 0 CHECK(status IN (0,1,2))"
-        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
-        DATETIME updated_at "DEFAULT CURRENT_TIMESTAMP"
-    }
-    
-    USERS ||--o{ PRESCRIPTIONS : "possui"
-    USERS ||--o| USER_SETTINGS : "configura"
-    PRESCRIPTIONS ||--o{ DOSE_EVENTS : "gera"
-
 ## 4.2 Descrição das entidades
 
 O sistema utiliza **SQLite** como Sistema de Gerenciamento de Banco de Dados (SGBD) para armazenamento local nos dispositivos móveis. O schema foi implementado usando **Drift ORM** versão 2.14.0+ para Flutter.
