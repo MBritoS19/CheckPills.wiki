@@ -1,72 +1,149 @@
-## 4 DIAGRAMA RELACIONAL (SQLite) E DICIONÁRIO DE DADOS (SQL)
+# DIAGRAMA ENTIDADE-RELACIONAMENTO (DER) E DICIONÁRIO SQL
 
-<img width="346" height="551" alt="WhatsApp Image 2025-09-03 at 16 43 16" src="https://github.com/user-attachments/assets/b66b4ad6-25c8-4684-8e4c-86f3cf9d8629" />
+## 4.1 Diagrama Entidade-Relacionamento
 
-### 4.1 Descrição das Tabelas
 
-O sistema utiliza **SQLite** como Sistema de Gerenciamento de Banco de Dados (SGBD) para armazenamento local nos dispositivos móveis.
 
-**Tabela profiles:** Armazena informações dos perfis de usuário, permitindo organização de medicamentos por pessoa. É a tabela pai no relacionamento com prescriptions. Contém dados básicos como nome e foto para identificação visual.
+## 4.2 Descrição das Entidades
 
-**Tabela prescriptions:** Armazena os dados principais dos medicamentos cadastrados pelo usuário. É a tabela central do sistema, contendo informações sobre nome, tipo, dosagem, estoque, horários e duração dos tratamentos. Possui chave estrangeira profile_id que referencia a tabela profiles, permitindo associação de medicamentos a pessoas específicas.
+O sistema utiliza **SQLite** como Sistema de Gerenciamento de Banco de Dados (SGBD) para armazenamento local nos dispositivos móveis. O schema foi implementado usando **Drift ORM** versão 2.14.0+ para Flutter.
 
-**Tabela dose_events:** Registra o histórico de doses administradas, permitindo rastreamento da adesão ao tratamento. Cada evento representa uma dose específica de um medicamento, com timestamps de agendamento e administração real. Relaciona-se com prescriptions através de prescription_id.
+**Tabela users:** Armazena os perfis de usuário do sistema. Representa as diferentes pessoas que podem ter medicamentos gerenciados no aplicativo (familiares, pacientes). É a tabela central que referencia todas as outras através de chaves estrangeiras.
 
-**Tabela settings:** Mantém as configurações globais do aplicativo por usuário, incluindo preferências de interface (modo escuro), notificações e valores padrão para novos cadastros. Permite personalização da experiência do usuário.
+**Tabela user_settings:** Mantém as configurações personalizadas para cada usuário, incluindo preferências de interface (modo escuro), tipo de medicamento padrão e configurações de lembrete. Relacionamento 1:1 com users.
 
-### 4.2 Dicionário de Dados (SQLite)
+**Tabela prescriptions:** Armazena os dados principais dos medicamentos cadastrados por usuário. Contém informações sobre nome, tipo, dosagem, estoque, intervalos de administração e duração dos tratamentos. Suporta tanto tratamentos com duração definida quanto uso contínuo.
 
-#### 4.2.1 Tabela profiles
+**Tabela dose_events:** Registra o histórico detalhado de doses administradas para cada medicamento, permitindo rastreamento preciso da adesão ao tratamento. Cada evento representa uma dose específica com timestamps de agendamento e administração real.
 
-| Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
-|----------------|------|---------|-------|-------------------|
-| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Chave primária com auto incremento |
-| name | TEXT | Não | - | Nome da pessoa do perfil. NOT NULL. Máximo 50 caracteres |
-| photo_path | TEXT | Sim | - | Caminho local da foto do perfil. Pode ser NULL |
-| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601 ('YYYY-MM-DD HH:MM:SS') |
-| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601 ('YYYY-MM-DD HH:MM:SS') |
+## 4.3 Dicionário de Dados SQLite (Atualizado)
 
-#### 4.2.2 Tabela prescriptions
+### 4.3.1 Tabela users
 
 | Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
 |----------------|------|---------|-------|-------------------|
-| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Chave primária com auto incremento |
-| name | TEXT | Não | - | Nome do medicamento. NOT NULL. Máximo 100 caracteres |
-| dose_description | TEXT | Não | - | Descrição da dosagem por dose. NOT NULL. Ex: "500 mg", "1 comprimido" |
-| type | TEXT | Não | - | Tipo do medicamento. CHECK (type IN ('comprimido', 'injeção', 'gotas', 'líquido', 'inalação', 'pó', 'outros')) |
-| stock | INTEGER | Não | - | Quantidade de doses em estoque. CHECK (stock >= 0) |
-| dose_interval | TEXT | Não | - | Intervalo entre doses. NOT NULL. Ex: "8 horas", "12 horas" |
-| is_continuous | INTEGER | Não | - | Indica uso contínuo. 0 = false, 1 = true. DEFAULT 0 |
-| duration_treatment | INTEGER | Sim | - | Duração do tratamento em dias. CHECK (duration_treatment >= 0 OR duration_treatment IS NULL) |
-| unit_treatment | TEXT | Sim | - | Unidade do tratamento. Ex: "dias", "semanas" |
-| first_dose_time | TEXT | Sim | - | Horário da primeira dose. Formato 'HH:MM'. Ex: "08:00" |
-| notes | TEXT | Sim | - | Observações adicionais sobre o medicamento |
-| profile_id | INTEGER | Sim | FK | FOREIGN KEY REFERENCES profiles(id) ON DELETE CASCADE. Associação com perfil |
-| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601 ('YYYY-MM-DD HH:MM:SS') |
-| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601 ('YYYY-MM-DD HH:MM:SS') |
+| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Identificador único do usuário/perfil |
+| name | TEXT | Não | - | Nome da pessoa. NOT NULL. Usado para identificação visual |
+| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
 
-#### 4.2.3 Tabela dose_events
+**Propósito:** Representa perfis de usuário no sistema, permitindo gerenciamento de medicamentos para múltiplas pessoas.
+
+### 4.3.2 Tabela user_settings
 
 | Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
 |----------------|------|---------|-------|-------------------|
-| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Chave primária com auto incremento |
-| prescription_id | INTEGER | Não | FK | FOREIGN KEY REFERENCES prescriptions(id) ON DELETE CASCADE |
-| scheduled_time | TEXT | Não | - | Horário agendado para dose. Formato ISO-8601 |
-| taken_time | TEXT | Sim | - | Horário real da administração. Formato ISO-8601 |
-| status | TEXT | Não | - | Status da dose. CHECK (status IN ('pendente', 'tomada', 'pulada')) |
-| created_at | TEXT | Não | - | Data/hora de criação do evento. Formato ISO-8601 |
-| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601 |
+| user_id | INTEGER | Não | PK/FK | REFERENCES users(id) ON DELETE CASCADE. Chave primária e estrangeira |
+| standard_pill_type | TEXT | Sim | - | Tipo padrão de medicamento para novos cadastros. NULLABLE |
+| dark_mode | BOOLEAN | Não | - | Modo escuro ativo. 0 = false, 1 = true. DEFAULT 0 |
+| refill_reminder | INTEGER | Não | - | Dias antes do fim do estoque para lembrete. DEFAULT 5 |
+| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
 
-#### 4.2.4 Tabela settings
+**Propósito:** Armazena configurações personalizadas por usuário, incluindo preferências de interface e valores padrão.
+
+### 4.3.3 Tabela prescriptions
 
 | Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
 |----------------|------|---------|-------|-------------------|
-| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Chave primária com auto incremento |
-| user_name | TEXT | Sim | - | Nome do usuário para personalização |
-| standard_pill_type | TEXT | Não | - | Tipo padrão de medicamento para novos cadastros. DEFAULT 'comprimido' |
-| dark_mode | INTEGER | Não | - | Modo escuro ativo. 0 = false, 1 = true. DEFAULT 0 |
-| notification_reminder | INTEGER | Não | - | Lembretes de medicamento ativos. 0 = false, 1 = true. DEFAULT 1 |
-| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601 |
-| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601 |
+| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Identificador único do medicamento |
+| user_id | INTEGER | Não | FK | REFERENCES users(id) ON DELETE CASCADE. Usuário proprietário |
+| name | TEXT | Não | - | Nome do medicamento. NOT NULL. Ex: "Paracetamol 500mg" |
+| dose_description | TEXT | Não | - | Descrição da dosagem. NOT NULL. Ex: "1 comprimido", "10ml" |
+| type | TEXT | Não | - | Tipo do medicamento. NOT NULL. Ex: "comprimido", "xarope" |
+| stock | INTEGER | Não | - | Quantidade de doses em estoque. NOT NULL. CHECK (stock >= 0) |
+| interval_value | INTEGER | Não | - | Valor numérico do intervalo. DEFAULT 8 |
+| interval_unit | TEXT | Não | - | Unidade do intervalo. DEFAULT 'Horas'. Ex: "Horas", "Dias" |
+| is_continuous | BOOLEAN | Não | - | Tratamento contínuo. 0 = false, 1 = true. NOT NULL |
+| duration_treatment | INTEGER | Sim | - | Duração do tratamento. NULLABLE se is_continuous = true |
+| unit_treatment | TEXT | Sim | - | Unidade da duração. Ex: "dias", "semanas". NULLABLE |
+| first_dose_time | TEXT | Não | - | Horário da primeira dose. Formato ISO-8601. NOT NULL |
+| notes | TEXT | Sim | - | Observações adicionais. NULLABLE |
+| image_path | TEXT | Sim | - | Caminho da imagem do medicamento. NULLABLE |
+| created_at | TEXT | Não | - | Data/hora de criação. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
 
----
+**Propósito:** Tabela central que armazena informações completas dos medicamentos cadastrados por cada usuário.
+
+### 4.3.4 Tabela dose_events
+
+| Campo (Coluna) | Tipo | Nulável | Chave | Regras/Observações |
+|----------------|------|---------|-------|-------------------|
+| id | INTEGER | Não | PK | PRIMARY KEY AUTOINCREMENT. Identificador único do evento |
+| prescription_id | INTEGER | Não | FK | REFERENCES prescriptions(id) ON DELETE CASCADE. Medicamento relacionado |
+| scheduled_time | TEXT | Não | - | Horário agendado para dose. Formato ISO-8601. NOT NULL |
+| taken_time | TEXT | Sim | - | Horário real da administração. Formato ISO-8601. NULLABLE |
+| status | INTEGER | Não | - | Status da dose: 0=pendente, 1=tomada, 2=pulada. DEFAULT 0. CHECK (status IN (0,1,2)) |
+| created_at | TEXT | Não | - | Data/hora de criação do evento. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TEXT | Não | - | Data/hora da última atualização. Formato ISO-8601. DEFAULT CURRENT_TIMESTAMP |
+
+**Propósito:** Registra o histórico detalhado de administração de doses para controle de adesão ao tratamento.
+
+## 4.4 Relacionamentos e Integridade Referencial
+
+### 4.4.1 users ← user_settings (1:1)
+- **Tipo:** Relacionamento opcional um-para-um
+- **Chave estrangeira:** user_settings.user_id → users.id
+- **Ação de exclusão:** CASCADE (excluir usuário remove configurações)
+- **Finalidade:** Cada usuário pode ter configurações personalizadas
+
+### 4.4.2 users ← prescriptions (1:N)
+- **Tipo:** Relacionamento um-para-muitos
+- **Chave estrangeira:** prescriptions.user_id → users.id
+- **Ação de exclusão:** CASCADE (excluir usuário remove todos medicamentos)
+- **Finalidade:** Usuário pode ter múltiplos medicamentos
+
+### 4.4.3 prescriptions ← dose_events (1:N)
+- **Tipo:** Relacionamento um-para-muitos
+- **Chave estrangeira:** dose_events.prescription_id → prescriptions.id
+- **Ação de exclusão:** CASCADE (excluir medicamento remove histórico de doses)
+- **Finalidade:** Cada medicamento pode ter múltiplos eventos de dose
+
+## 4.5 Índices e Performance
+
+### 4.5.1 Índices Implícitos (SQLite)
+- PRIMARY KEY em todas as tabelas cria índice único automaticamente
+- FOREIGN KEY constraints criam índices automaticamente para performance
+
+### 4.5.2 Índices Recomendados
+```sql
+-- Índice para consultas frequentes por usuário
+CREATE INDEX idx_prescriptions_user_id ON prescriptions(user_id);
+
+-- Índice para consultas de dose por medicamento
+CREATE INDEX idx_dose_events_prescription_id ON dose_events(prescription_id);
+
+-- Índice para consultas de doses por data
+CREATE INDEX idx_dose_events_scheduled_time ON dose_events(scheduled_time);
+
+-- Índice para consultas de doses pendentes
+CREATE INDEX idx_dose_events_status_scheduled ON dose_events(status, scheduled_time);
+```
+
+## 4.6 Constraints e Validações
+
+### 4.6.1 Check Constraints
+```sql
+-- Validação de status em dose_events
+CHECK (status IN (0, 1, 2))
+
+-- Validação de estoque não negativo
+CHECK (stock >= 0)
+
+-- Validação de modo escuro booleano
+CHECK (dark_mode IN (0, 1))
+
+-- Validação de tratamento contínuo booleano  
+CHECK (is_continuous IN (0, 1))
+```
+
+### 4.6.2 Triggers (Implementados via Drift)
+- **updated_at:** Atualizado automaticamente em UPDATE
+- **created_at:** Definido automaticamente em INSERT
+- **Validação de dados:** Implementada na camada de aplicação via Dart
+
+## 4.7 Schema Version e Migrações
+
+**Versão atual do schema:** 5
+**ORM utilizado:** Drift 2.14.0+
+**Estratégia de migração:** Drift MigrationStrategy
+**Backup:** Dados mantidos durante migrações automáticas
