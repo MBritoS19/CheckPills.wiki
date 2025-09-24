@@ -1,10 +1,10 @@
 # DIAGRAMA ENTIDADE-RELACIONAMENTO (DER) E DICIONÁRIO SQL
 
-## 4.1 Diagrama Entidade-Relacionamento
+## 4.1 Diagrama entidade-relacionamento
 
 
 
-## 4.2 Descrição das Entidades
+## 4.2 Descrição das entidades
 
 O sistema utiliza **SQLite** como Sistema de Gerenciamento de Banco de Dados (SGBD) para armazenamento local nos dispositivos móveis. O schema foi implementado usando **Drift ORM** versão 2.14.0+ para Flutter.
 
@@ -16,7 +16,7 @@ O sistema utiliza **SQLite** como Sistema de Gerenciamento de Banco de Dados (SG
 
 **Tabela dose_events:** Registra o histórico detalhado de doses administradas para cada medicamento, permitindo rastreamento preciso da adesão ao tratamento. Cada evento representa uma dose específica com timestamps de agendamento e administração real.
 
-## 4.3 Dicionário de Dados SQLite (Atualizado)
+## 4.3 Dicionário de dados SQLite 
 
 ### 4.3.1 Tabela users
 
