@@ -1,6 +1,7 @@
 # DIAGRAMA ENTIDADE-RELACIONAMENTO (DER) E DICIONÁRIO SQL
 
 ## 4.1 Diagrama entidade-relacionamento
+![64418cbe-16ea-4dd2-941a-995357722301](https://github.com/user-attachments/assets/eb0c48fe-8dd5-43a8-baf3-d3daa795b848)
 
 ## 4.2 Descrição das entidades
 
