@@ -2,7 +2,7 @@
 
 Os casos de uso descrevem o comportamento básico do sistema no contexto de gerenciamento de medicamentos por múltiplos perfis de usuários.
 
-```plantuml
+plantuml
 @startuml
 left to right direction
 skinparam packageStyle rectangle
@@ -24,7 +24,7 @@ Usuario --> UC04
 Usuario --> UC05
 
 @enduml
-```
+
 
 ## 1.1. Atores
 
