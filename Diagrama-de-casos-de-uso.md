@@ -6,7 +6,7 @@ Os casos de uso descrevem o comportamento básico do sistema no contexto de gere
 graph LR
     U((Usuário))
     
-    subgraph Sistema["Sistema de Gerenciamento de Medicamentos"]
+    subgraph Sistema["CheckPills"]
         UC1[Gerenciar medicamentos]
         UC2[Gerenciar perfis]
         UC3[Gerenciar doses]
