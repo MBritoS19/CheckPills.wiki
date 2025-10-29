@@ -6,7 +6,7 @@
 <hr>
 <h1>1. Diagrama de Casos de Uso</h1>
 <p>Os casos de uso descrevem o comportamento básico do sistema no contexto de gerenciamento de medicamentos por múltiplos perfis de usuários.</p>
-<pre><code class="language-mermaid">graph LR
+graph LR
     U((Usuário))
     
     subgraph Sistema["Sistema de Gerenciamento de Medicamentos"]
@@ -22,7 +22,7 @@
     U --&gt; UC3
     U --&gt; UC4
     U --&gt; UC5
-</code></pre>
+
 <h2>1.1. Atores</h2>
 <h3>Usuário</h3>
 <p>Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um paciente que gerencia seus próprios medicamentos, um cuidador responsável por administrar medicamentos de outras pessoas (familiares, pacientes sob cuidado), ou um profissional de saúde que acompanha tratamentos. O usuário possui acesso irrestrito a todas as funcionalidades do sistema, incluindo criação de múltiplos perfis, cadastro de medicamentos, registro de doses administradas, configuração de notificações e personalização da interface. Não existem níveis de permissão ou restrições de acesso dentro do aplicativo.</p>
