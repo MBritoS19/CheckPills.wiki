@@ -2,29 +2,24 @@
 
 Os casos de uso descrevem o comportamento básico do sistema no contexto de gerenciamento de medicamentos por múltiplos perfis de usuários.
 
-plantuml
-@startuml
-left to right direction
-skinparam packageStyle rectangle
-
-actor "Usuário" as Usuario
-
-rectangle "Sistema de Gerenciamento de Medicamentos" {
-  usecase "Gerenciar medicamentos" as UC01
-  usecase "Gerenciar perfis" as UC02
-  usecase "Gerenciar doses" as UC03
-  usecase "Configurar aplicativo" as UC04
-  usecase "Visualizar onboarding" as UC05
-}
-
-Usuario --> UC01
-Usuario --> UC02
-Usuario --> UC03
-Usuario --> UC04
-Usuario --> UC05
-
-@enduml
-
+```mermaid
+graph LR
+    U((Usuário))
+    
+    subgraph Sistema["Sistema de Gerenciamento de Medicamentos"]
+        UC1[Gerenciar medicamentos]
+        UC2[Gerenciar perfis]
+        UC3[Gerenciar doses]
+        UC4[Configurar aplicativo]
+        UC5[Visualizar onboarding]
+    end
+    
+    U --> UC1
+    U --> UC2
+    U --> UC3
+    U --> UC4
+    U --> UC5
+```
 
 ## 1.1. Atores
 
@@ -34,7 +29,7 @@ Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um 
 
 ## 1.2. Descrição dos casos de uso
 
-### UC01 - Gerenciar medicamentos
+### 1.2.1. UC01 - Gerenciar medicamentos
 
 **Objetivo:** Permitir ao usuário cadastrar, visualizar, editar, excluir e compartilhar informações de medicamentos associados a perfis específicos.
 
@@ -56,7 +51,7 @@ Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um 
 - Se não houver perfis cadastrados ao tentar adicionar medicamento, sistema solicita criação de perfil primeiro
 - Se não houver medicamentos cadastrados, sistema exibe estado vazio com sugestão de adicionar primeiro medicamento
 
-### UC02 - Gerenciar perfis
+### 1.2.2. UC02 - Gerenciar perfis
 
 **Objetivo:** Permitir ao usuário criar, visualizar, editar e excluir perfis de pessoas para organizar medicamentos de forma separada.
 
@@ -80,7 +75,7 @@ Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um 
 - Se autenticação falhar na exclusão, operação é cancelada e perfil mantido
 - Se não houver perfis, sistema exibe estado vazio com opção de criar primeiro perfil
 
-### UC03 - Gerenciar doses
+### 1.2.3. UC03 - Gerenciar doses
 
 **Objetivo:** Permitir ao usuário registrar administração de doses como tomadas ou puladas para controle de adesão ao tratamento.
 
@@ -103,7 +98,7 @@ Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um 
 - Ao marcar como pulada, sistema pode exibir diálogo opcional para registrar motivo
 - Se não houver doses pendentes, opções de marcação não são exibidas
 
-### UC04 - Configurar aplicativo
+### 1.2.4. UC04 - Configurar aplicativo
 
 **Objetivo:** Permitir ao usuário personalizar configurações do aplicativo incluindo tema visual e preferências de notificação.
 
@@ -126,7 +121,7 @@ Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um 
 - Para configurações de notificação por medicamento, fluxo ocorre durante cadastro/edição
 - Se falha ao salvar, sistema mantém configuração anterior e exibe mensagem de erro
 
-### UC05 - Visualizar onboarding
+### 1.2.5. UC05 - Visualizar onboarding
 
 **Objetivo:** Apresentar ao novo usuário as funcionalidades principais do aplicativo na primeira utilização e realizar configuração inicial obrigatória.
 
