@@ -1,628 +1,400 @@
-# 3 DIAGRAMA DE CLASSES E DICIONÁRIO DE DADOS (ORIENTADO A OBJETOS)
-
-## 3.1 Diagrama de Classes
-
-![WhatsApp Image 2025-09-17 at 19 38 08 (1)](https://github.com/user-attachments/assets/5571ef0d-e7d2-417b-ae56-58100ab170a7)
-
-O sistema utiliza uma arquitetura em camadas com as seguintes classes principais:
-
-**Prescription (Entidade):** Representa um medicamento cadastrado no sistema. Contém todos os atributos relacionados ao medicamento como nome, tipo, dosagem, horários e duração do tratamento. Possui associação com Profile através de profileId.
-
-**Profile (Entidade):** Representa um perfil de usuário no sistema. Contém informações pessoais como nome e foto, permitindo que múltiplas pessoas tenham seus medicamentos gerenciados separadamente. Possui relacionamento 1:N com Prescription.
-
-**DoseEvent (Entidade):** Representa um evento de administração de dose de medicamento. Registra informações sobre doses agendadas, tomadas ou puladas, permitindo rastreamento da adesão ao tratamento. Possui associação com Prescription.
-
-**Settings (Entidade):** Armazena configurações globais do aplicativo, incluindo preferências de interface, notificações e valores padrão.
-
-## 3.2 Dicionário de Dados (Orientado a Objetos)
-
-### 3.2.1 Classe Prescription
-
-Classe que representa um medicamento cadastrado no sistema, contendo todas as informações necessárias para controle de tratamento e associação com perfil.
-
-**Atributos**
-
-| Nome | Tipo | Anulável | Mapeada | Atributos Especiais | Restrições | Descrição |
-|------|------|----------|---------|-------------------|-----------|-----------|
-| id | int | Não | Sim | PK, Auto-increment | - | Identificador único do medicamento |
-| name | String | Não | Sim | - | Mínimo 1 caractere, máximo 100 caracteres | Nome comercial ou genérico do medicamento |
-| type | String | Não | Sim | - | Enum: comprimido, injeção, gotas, líquido, inalação, pó, outros | Forma farmacêutica do medicamento |
-| doseDescription | String | Não | Sim | - | Texto livre | Quantidade administrada por dose |
-| stock | int | Não | Sim | - | Valor >= 0 | Quantidade de doses disponíveis em estoque |
-| firstDoseTime | Time | Sim | Sim | - | Formato HH:MM | Horário previsto para primeira dose |
-| doseInterval | String | Não | Sim | - | - | Intervalo de tempo entre doses |
-| durationDays | int | Sim | Sim | - | Valor >= 0 ou nulo | Duração do tratamento em dias |
-| isContinuous | bool | Não | Sim | - | Default false | Indica se é tratamento contínuo |
-| profileId | int | Sim | Sim | FK | Referencia Profile.id | ID do perfil associado |
-| createdAt | DateTime | Não | Sim | - | Auto-gerado | Data e hora de criação do registro |
-| updatedAt | DateTime | Não | Sim | - | Auto-atualizado | Data e hora da última modificação |
-
-**Métodos**
-
-**public bool ValidateData()**
-Valida todos os campos do medicamento conforme regras de negócio
-
-**Entrada**
-* Nenhuma - utiliza atributos da própria instância
-
-**Retorno**
-* bool: true se dados válidos, false se inválidos
-
-**public String FormatDoseTime()**
-Formata o horário da dose para exibição na interface
-
-**Entrada**
-* Nenhuma - utiliza firstDoseTime da instância
-
-**Retorno**
-* String: horário formatado no padrão HH:MM ou "Não definido"
-
-### 3.2.2 Classe Profile
-
-Classe que representa um perfil de usuário no sistema, permitindo organização de medicamentos por pessoa.
-
-**Atributos**
-
-| Nome | Tipo | Anulável | Mapeada | Atributos Especiais | Restrições | Descrição |
-|------|------|----------|---------|-------------------|-----------|-----------|
-| id | int | Não | Sim | PK, Auto-increment | - | Identificador único do perfil |
-| name | String | Não | Sim | - | Mínimo 1 caractere, máximo 50 caracteres | Nome da pessoa do perfil |
-| photoPath | String | Sim | Sim | - | Caminho válido no sistema de arquivos | Caminho local da foto do perfil |
-| createdAt | DateTime | Não | Sim | - | Auto-gerado | Data e hora de criação |
-| updatedAt | DateTime | Não | Sim | - | Auto-atualizado | Data e hora da última atualização |
-
-**Métodos**
-
-**public bool ValidateName(String name)**
-Valida se o nome do perfil está conforme as regras
-
-**Entrada**
-* name: String, Nome do perfil a ser validado
-
-**Retorno**
-* bool: true se nome válido, false se inválido
-
-**public String GetDisplayName()**
-Retorna o nome formatado para exibição na interface
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* String: nome formatado para exibição
-
-**public List<Prescription> GetMedications()**
-Retorna lista de medicamentos associados ao perfil
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* List<Prescription>: medicamentos do perfil
-
-### 3.2.3 Classe DoseEvent
-
-Classe que registra eventos de administração de doses de medicamentos, permitindo rastreamento da adesão.
-
-**Atributos**
-
-| Nome | Tipo | Anulável | Mapeada | Atributos Especiais | Restrições | Descrição |
-|------|------|----------|---------|-------------------|-----------|-----------|
-| id | int | Não | Sim | PK, Auto-increment | - | Identificador único do evento |
-| prescriptionId | int | Não | Sim | FK | Referencia Prescription.id | ID do medicamento relacionado |
-| scheduledTime | DateTime | Não | Sim | - | - | Data e hora agendada para dose |
-| takenTime | DateTime | Sim | Sim | - | - | Data e hora real da administração |
-| status | String | Não | Sim | - | Enum: pendente, tomada, pulada | Status atual da dose |
-| createdAt | DateTime | Não | Sim | - | Auto-gerado | Data e hora de criação |
-| updatedAt | DateTime | Não | Sim | - | Auto-atualizado | Data e hora da última atualização |
-
-**Métodos**
-
-**public bool MarkAsTaken(DateTime takenTime)**
-Marca a dose como tomada no horário especificado
-
-**Entrada**
-* takenTime: DateTime, Horário em que a dose foi administrada
-
-**Retorno**
-* bool: true se operação bem-sucedida, false se erro
-
-**public bool MarkAsSkipped()**
-Marca a dose como pulada
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* bool: true se operação bem-sucedida, false se erro
-
-### 3.2.4 Classe Settings
-
-Classe que armazena configurações globais do aplicativo.
-
-**Atributos**
-
-| Nome | Tipo | Anulável | Mapeada | Atributos Especiais | Restrições | Descrição |
-|------|------|----------|---------|-------------------|-----------|-----------|
-| id | int | Não | Sim | PK, sempre 1 | Singleton | Identificador único sempre 1 |
-| userName | String | Sim | Sim | - | Máximo 50 caracteres | Nome do usuário principal |
-| standardPillType | String | Não | Sim | - | Default "comprimido" | Tipo padrão para novos medicamentos |
-| darkMode | bool | Não | Sim | - | Default false | Indica se modo escuro está ativo |
-| notificationReminder | bool | Não | Sim | - | Default true | Controle de notificações |
-| createdAt | DateTime | Não | Sim | - | Auto-gerado | Data e hora de criação |
-| updatedAt | DateTime | Não | Sim | - | Auto-atualizado | Data e hora da última atualização |
-
-**Métodos**
-
-**public bool UpdateSettings(Map<String, dynamic> newSettings)**
-Atualiza configurações do sistema
-
-**Entrada**
-* newSettings: Map<String, dynamic>, Mapa com novas configurações
-
-**Retorno**
-* bool: true se atualização bem-sucedida, false se erro
-
-### 3.2.5 Classe PrescriptionRepository
-
-Classe responsável pela persistência e recuperação de dados de medicamentos no banco SQLite.
-
-**Métodos**
-
-**public Future<List<Prescription>> GetAll()**
-Recupera todos os medicamentos ordenados por horário
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<List<Prescription>>: lista de medicamentos ordenada
-
-**public Future<List<Prescription>> GetByProfile(int profileId)**
-Recupera medicamentos de um perfil específico
-
-**Entrada**
-* profileId: int, ID do perfil
-
-**Retorno**
-* Future<List<Prescription>>: lista de medicamentos do perfil
-
-**public Future<int> Insert(Prescription prescription)**
-Insere novo medicamento na base de dados
-
-**Entrada**
-* prescription: Prescription, Objeto com dados do medicamento
-
-**Retorno**
-* Future<int>: ID do registro inserido ou -1 em caso de erro
-
-**public Future<bool> Update(Prescription prescription)**
-Atualiza medicamento existente
-
-**Entrada**
-* prescription: Prescription, Objeto com dados atualizados
-
-**Retorno**
-* Future<bool>: true se atualização bem-sucedida, false se erro
-
-**public Future<bool> Delete(int id)**
-Remove medicamento por ID
-
-**Entrada**
-* id: int, ID do medicamento a ser removido
-
-**Retorno**
-* Future<bool>: true se exclusão bem-sucedida, false se erro
-
-### 3.2.6 Classe ProfileRepository
-
-Classe responsável pela persistência e recuperação de dados de perfis.
-
-**Métodos**
-
-**public Future<List<Profile>> GetAll()**
-Recupera todos os perfis ordenados por data de criação
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<List<Profile>>: lista de todos os perfis
-
-**public Future<int> Insert(Profile profile)**
-Insere novo perfil na base de dados
-
-**Entrada**
-* profile: Profile, Objeto com dados do perfil
-
-**Retorno**
-* Future<int>: ID do perfil inserido ou -1 em caso de erro
-
-**public Future<bool> Update(Profile profile)**
-Atualiza perfil existente
-
-**Entrada**
-* profile: Profile, Objeto com dados atualizados
-
-**Retorno**
-* Future<bool>: true se atualização bem-sucedida, false se erro
-
-**public Future<bool> Delete(int id)**
-Remove perfil e medicamentos associados
-
-**Entrada**
-* id: int, ID do perfil a ser removido
-
-**Retorno**
-* Future<bool>: true se exclusão bem-sucedida, false se erro
-
-**public Future<bool> AuthenticateForDeletion()**
-Realiza autenticação local para exclusão de perfil
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<bool>: true se autenticação bem-sucedida, false se falhou
-
-### 3.2.7 Classe HomeController
-
-Classe controladora da tela inicial, gerenciando a lógica de negócio da listagem de medicamentos por perfil.
-
-**Atributos**
-
-| Nome | Tipo | Descrição |
-|------|------|-----------|
-| medications | List<Prescription> | Lista atual de medicamentos carregados |
-| activeProfile | Profile | Perfil atualmente selecionado |
-| allProfiles | List<Profile> | Lista de todos os perfis disponíveis |
-| isLoading | bool | Indica se dados estão sendo carregados |
-| errorMessage | String | Mensagem de erro atual, se houver |
-
-**Métodos**
-
-**public Future<void> LoadMedications()**
-Carrega lista de medicamentos do perfil ativo
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<void> LoadMedicationsByProfile(int profileId)**
-Carrega medicamentos de perfil específico
-
-**Entrada**
-* profileId: int, ID do perfil
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<void> ChangeActiveProfile(Profile profile)**
-Altera o perfil ativo e recarrega medicamentos
-
-**Entrada**
-* profile: Profile, Novo perfil ativo
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<bool> DeleteMedication(int id)**
-Remove medicamento da lista e base de dados
-
-**Entrada**
-* id: int, ID do medicamento a ser removido
-
-**Retorno**
-* Future<bool>: true se exclusão bem-sucedida, false se erro
-
-### 3.2.8 Classe AddMedicationController
-
-Classe controladora do fluxo de cadastro de medicamentos via wizard.
-
-**Atributos**
-
-| Nome | Tipo | Descrição |
-|------|------|-----------|
-| currentStep | int | Índice da tela atual do wizard (0-6) |
-| formData | Map<String, dynamic> | Dados coletados em todas as telas |
-| isValidating | bool | Indica se dados estão sendo validados |
-| selectedProfile | Profile | Perfil selecionado para o medicamento |
-| availableProfiles | List<Profile> | Lista de perfis disponíveis |
-
-**Métodos**
-
-**public void NextStep()**
-Avança para próxima tela do wizard
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public void PreviousStep()**
-Retorna para tela anterior do wizard
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public bool ValidateCurrentStep()**
-Valida dados da tela atual
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* bool: true se dados válidos, false se inválidos
-
-**public Future<bool> SaveMedication()**
-Persiste medicamento na base de dados com perfil associado
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<bool>: true se salvamento bem-sucedido, false se erro
-
-**public void SetSelectedProfile(Profile profile)**
-Define o perfil de destino do medicamento
-
-**Entrada**
-* profile: Profile, Perfil selecionado
-
-**Retorno**
-* void: não retorna valor
-
-### 3.2.9 Classe EditMedicationController
-
-Classe controladora do fluxo de edição de medicamentos existentes.
-
-**Atributos**
-
-| Nome | Tipo | Descrição |
-|------|------|-----------|
-| originalMedication | Prescription | Dados originais do medicamento |
-| currentStep | int | Índice da tela atual do wizard |
-| formData | Map<String, dynamic> | Dados modificados |
-| hasChanges | bool | Indica se houve alterações nos dados |
-| availableProfiles | List<Profile> | Lista de perfis disponíveis |
-| selectedProfile | Profile | Perfil atualmente selecionado |
-
-**Métodos**
-
-**public Future<void> LoadMedicationData(int id)**
-Carrega dados do medicamento para edição
-
-**Entrada**
-* id: int, ID do medicamento a ser editado
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public bool ValidateChanges()**
-Valida alterações realizadas
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* bool: true se alterações válidas, false se inválidas
-
-**public Future<bool> SaveChanges()**
-Persiste alterações na base de dados
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<bool>: true se salvamento bem-sucedido, false se erro
-
-**public void ChangeProfile(Profile newProfile)**
-Altera o perfil associado ao medicamento
-
-**Entrada**
-* newProfile: Profile, Novo perfil para o medicamento
-
-**Retorno**
-* void: não retorna valor
-
-### 3.2.10 Classe ProfileController
-
-Classe controladora do gerenciamento de perfis de usuário.
-
-**Atributos**
-
-| Nome | Tipo | Descrição |
-|------|------|-----------|
-| profiles | List<Profile> | Lista atual de perfis |
-| editingProfile | Profile | Perfil em edição, se houver |
-| isLoading | bool | Indica se dados estão sendo carregados |
-| errorMessage | String | Mensagem de erro atual, se houver |
-
-**Métodos**
-
-**public Future<void> LoadProfiles()**
-Carrega lista de perfis da base de dados
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<bool> CreateProfile(Map<String, dynamic> profileData)**
-Cria novo perfil
-
-**Entrada**
-* profileData: Map<String, dynamic>, Dados do novo perfil
-
-**Retorno**
-* Future<bool>: true se criação bem-sucedida, false se erro
-
-**public Future<bool> UpdateProfile(Profile profile, Map<String, dynamic> newData)**
-Atualiza perfil existente
-
-**Entrada**
-* profile: Profile, Perfil a ser atualizado
-* newData: Map<String, dynamic>, Novos dados do perfil
-
-**Retorno**
-* Future<bool>: true se atualização bem-sucedida, false se erro
-
-**public Future<bool> DeleteProfile(int id)**
-Remove perfil com autenticação
-
-**Entrada**
-* id: int, ID do perfil a ser removido
-
-**Retorno**
-* Future<bool>: true se exclusão bem-sucedida, false se erro
-
-**public Future<int> GetMedicationCount(int profileId)**
-Retorna quantidade de medicamentos associados ao perfil
-
-**Entrada**
-* profileId: int, ID do perfil
-
-**Retorno**
-* Future<int>: número de medicamentos do perfil
-
-### 3.2.11 Classe HomeScreen
-
-Classe de interface da tela inicial que exibe lista de medicamentos por perfil.
-
-**Métodos**
-
-**public void BuildMedicationList()**
-Constrói lista de widgets de medicamentos do perfil ativo
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public void ShowEmptyState()**
-Exibe estado vazio quando não há medicamentos no perfil
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public void BuildProfileSelector()**
-Constrói seletor de perfis na interface
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-### 3.2.12 Classe AddMedicationWizard
-
-Classe de interface do fluxo de cadastro de medicamentos em wizard.
-
-**Métodos**
-
-**public void BuildStepContent(int step)**
-Constrói conteúdo da tela atual do wizard
-
-**Entrada**
-* step: int, Índice da tela atual
-
-**Retorno**
-* void: não retorna valor
-
-**public void ValidateAndProceed()**
-Valida dados da tela atual e prossegue
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public void BuildProfileSelectionStep()**
-Constrói tela de seleção de perfil (primeira tela)
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-### 3.2.13 Classe ProfileScreen
-
-Classe de interface do gerenciamento de perfis.
-
-**Métodos**
-
-**public void BuildProfileList()**
-Constrói lista de widgets de perfis com contagem de medicamentos
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* void: não retorna valor
-
-**public void ShowProfileForm(Profile profile)**
-Exibe formulário de perfil para criação ou edição
-
-**Entrada**
-* profile: Profile, Perfil a ser editado ou null para novo
-
-**Retorno**
-* void: não retorna valor
-
-**public void ShowDeleteConfirmation(Profile profile, int medicationCount)**
-Exibe diálogo de confirmação de exclusão com contagem de medicamentos
-
-**Entrada**
-* profile: Profile, Perfil a ser excluído
-* medicationCount: int, Número de medicamentos associados
-
-**Retorno**
-* void: não retorna valor
-
-### 3.2.14 Classe DatabaseManager
-
-Classe responsável pelo gerenciamento do banco de dados SQLite através do Drift.
-
-**Métodos**
-
-**public Future<void> Initialize()**
-Inicializa conexão com banco de dados
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<void> Migrate(int toVersion)**
-Executa migrações de schema para versão especificada
-
-**Entrada**
-* toVersion: int, Versão de destino da migração
-
-**Retorno**
-* Future<void>: operação assíncrona
-
-**public Future<void> Close()**
-Fecha conexão com banco de dados
-
-**Entrada**
-* Nenhuma
-
-**Retorno**
-* Future<void>: operação assíncrona
+# 2. Diagrama de classes e dicionário de dados (orientado a objetos)
+
+## 2.1. Diagrama de classes (padrão UML)
+
+```mermaid
+classDiagram
+    class ShowcaseView
+    class TutorialController
+    class DoseEventCard
+    class DoseDetailsModal
+    class TutorialDoseCardPlaceholder
+
+    %% Entidades
+    class Prescription {
+        -int id
+        -String name
+        -String type
+        -String doseDescription
+        -int stock
+        -Time firstDoseTime
+        -int intervalValue
+        -String intervalUnit
+        -int durationTreatment
+        -bool isContinuous
+        -int userId
+        -String notificationConfig
+        -String notes
+        -String imagePath
+        -DateTime createdAt
+        -DateTime updatedAt
+        +validateData() bool
+        +formatDoseTime() String
+        +getNextDoseTime() DateTime
+    }
+
+    class Profile {
+        -int id
+        -String name
+        -String photoPath
+        -DateTime createdAt
+        -DateTime updatedAt
+        +validateName(String name) bool
+        +getDisplayName() String
+        +getMedications() List~Prescription~
+        +getMedicationCount() int
+    }
+
+    class DoseEvent {
+        -int id
+        -int prescriptionId
+        -DateTime scheduledTime
+        -DateTime takenTime
+        -int status
+        -String notes
+        -DateTime createdAt
+        -DateTime updatedAt
+        +markAsTaken(DateTime takenTime) bool
+        +markAsSkipped(String reason) bool
+        +isOverdue() bool
+    }
+
+    class Settings {
+        -int id
+        -String standardPillType
+        -String themeMode
+        -int refillReminder
+        -bool firstTimeSetupComplete
+        -DateTime createdAt
+        -DateTime updatedAt
+        +updateSettings(Map newSettings) bool
+        +getThemeMode() String
+        +isFirstTimeSetup() bool
+    }
+
+    %% Repositórios
+    class PrescriptionRepository {
+        -AppDatabase database
+        +getAll() Future~List~Prescription~~
+        +getByProfile(int userId) Future~List~Prescription~~
+        +getById(int id) Future~Prescription~
+        +insert(Prescription prescription) Future~int~
+        +update(Prescription prescription) Future~bool~
+        +delete(int id) Future~bool~
+        +getMedicationCount(int userId) Future~int~
+    }
+
+    class ProfileRepository {
+        -AppDatabase database
+        +getAll() Future~List~Profile~~
+        +getById(int id) Future~Profile~
+        +insert(Profile profile) Future~int~
+        +update(Profile profile) Future~bool~
+        +delete(int id) Future~bool~
+        +authenticateForDeletion() Future~bool~
+    }
+
+    class DoseEventRepository {
+        -AppDatabase database
+        +getByPrescription(int prescriptionId) Future~List~DoseEvent~~
+        +getNextPendingDose(int prescriptionId) Future~DoseEvent~
+        +getPendingDoses() Future~List~DoseEvent~~
+        +insert(DoseEvent doseEvent) Future~int~
+        +updateStatus(int id, int status, DateTime takenTime) Future~bool~
+    }
+
+    class SettingsRepository {
+        -AppDatabase database
+        +get() Future~Settings~
+        +update(Settings settings) Future~bool~
+        +updateThemeMode(String themeMode) Future~bool~
+        +completeFirstTimeSetup() Future~bool~
+    }
+
+    %% Controladores
+    class HomeController {
+        -List~Prescription~ medications
+        -Profile activeProfile
+        -List~Profile~ allProfiles
+        -bool isLoading
+        -String errorMessage
+        -PrescriptionRepository prescriptionRepo
+        -ProfileRepository profileRepo
+        +loadMedications() Future~void~
+        +loadMedicationsByProfile(int userId) Future~void~
+        +changeActiveProfile(Profile profile) Future~void~
+        +deleteMedication(int id) Future~bool~
+        +generateShareText(List medications) String
+    }
+
+    class MedicationController {
+        -int currentStep
+        -Map~String, dynamic~ formData
+        -bool isValidating
+        -Profile selectedProfile
+        -List~Profile~ availableProfiles
+        -String notificationConfig
+        -PrescriptionRepository prescriptionRepo
+        -ProfileRepository profileRepo
+        +nextStep() void
+        +previousStep() void
+        +validateCurrentStep() bool
+        +saveMedication() Future~bool~
+        +loadMedicationData(int id) Future~void~
+        +setSelectedProfile(Profile profile) void
+        +setNotificationConfig(String config) void
+    }
+
+    class ProfileController {
+        -List~Profile~ profiles
+        -Profile editingProfile
+        -bool isLoading
+        -String errorMessage
+        -ProfileRepository profileRepo
+        +loadProfiles() Future~void~
+        +createProfile(Map profileData) Future~bool~
+        +updateProfile(Profile profile, Map newData) Future~bool~
+        +deleteProfile(int id) Future~bool~
+        +getMedicationCount(int userId) Future~int~
+    }
+
+    class DoseController {
+        -DoseEventRepository doseEventRepo
+        -PrescriptionRepository prescriptionRepo
+        +markDoseAsTaken(int prescriptionId) Future~bool~
+        +markDoseAsSkipped(int prescriptionId, String reason) Future~bool~
+        +loadPendingDoses() Future~List~DoseEvent~~
+    }
+
+    class SettingsController {
+        -Settings currentSettings
+        -bool isLoading
+        -SettingsRepository settingsRepo
+        +loadSettings() Future~void~
+        +updateTheme(String themeMode) Future~bool~
+        +completeFirstTimeSetup() Future~bool~
+        +updateNotificationPreferences(bool enabled) Future~bool~
+    }
+
+    class OnboardingController {
+        -int currentPage
+        -bool setupComplete
+        -SettingsRepository settingsRepo
+        -ProfileRepository profileRepo
+        +nextPage() void
+        +previousPage() void
+        +skipToSetup() void
+        +completeInitialSetup(Map profileData) Future~bool~
+    }
+
+    %% Providers
+    class ThemeProvider {
+        -String themeMode
+        +setThemeMode(String mode) void
+        +getThemeMode() String
+        +notifyListeners() void
+    }
+
+    class NotificationManager {
+        -FlutterLocalNotificationsPlugin plugin
+        +scheduleNotifications(Prescription prescription, String config) Future~void~
+        +cancelNotifications(int prescriptionId) Future~void~
+        +initialize() Future~void~
+    }
+
+    %% Relacionamentos entre entidades
+    Profile "1" --> "0..*" Prescription : possui
+    Prescription "1" --> "0..*" DoseEvent : gera
+    Settings "1" --> "1" Profile : configura para
+
+    %% Relacionamentos repositórios -> entidades
+    PrescriptionRepository ..> Prescription : gerencia
+    ProfileRepository ..> Profile : gerencia
+    DoseEventRepository ..> DoseEvent : gerencia
+    SettingsRepository ..> Settings : gerencia
+
+    %% Relacionamentos controladores -> repositórios
+    HomeController --> PrescriptionRepository : usa
+    HomeController --> ProfileRepository : usa
+    MedicationController --> PrescriptionRepository : usa
+    MedicationController --> ProfileRepository : usa
+    ProfileController --> ProfileRepository : usa
+    DoseController --> DoseEventRepository : usa
+    DoseController --> PrescriptionRepository : usa
+    SettingsController --> SettingsRepository : usa
+    OnboardingController --> SettingsRepository : usa
+    OnboardingController --> ProfileRepository : usa
+
+    %% Relacionamentos controladores -> providers
+    SettingsController --> ThemeProvider : atualiza
+    MedicationController --> NotificationManager : agenda
+```
+
+## 2.2. Descrição das classes
+
+### 2.2.1. Classe Prescription (Entidade)
+
+**Descrição:** Representa um medicamento cadastrado no sistema com todas as informações necessárias para gerenciamento do tratamento. Encapsula dados sobre identificação do medicamento, dosagem, horários de administração, duração do tratamento, estoque disponível e associação com perfil de usuário. É a entidade central do domínio, relacionando-se com Profile (muitos medicamentos para um perfil) e DoseEvent (um medicamento gera múltiplos eventos de dose).
+
+**Responsabilidades:**
+- Armazenar dados completos do medicamento
+- Validar consistência dos dados (nome não vazio, estoque não negativo, etc)
+- Formatar informações para exibição (horários, datas)
+- Calcular próxima dose baseado em intervalo e primeira dose
+
+### 2.2.2. Classe Profile (Entidade)
+
+**Descrição:** Representa um perfil de usuário no sistema, permitindo organização de medicamentos por pessoa. Cada perfil possui identificação básica (nome, foto opcional) e pode estar associado a múltiplos medicamentos. Facilita cenários onde uma pessoa gerencia medicamentos de várias outras pessoas (cuidador familiar, profissional de saúde).
+
+**Responsabilidades:**
+- Armazenar informações básicas de identificação do perfil
+- Validar nome conforme regras de negócio
+- Fornecer acesso aos medicamentos associados
+- Manter contagem de medicamentos para exibição em listas
+
+### 2.2.3. Classe DoseEvent (Entidade)
+
+**Descrição:** Representa um evento individual de administração de dose de medicamento. Registra dose agendada com horário planejado, status atual (pendente/tomada/pulada), horário real de administração quando aplicável, e notas opcionais. Permite rastreamento completo de adesão ao tratamento e histórico de administrações.
+
+**Responsabilidades:**
+- Armazenar informações de eventos de doses
+- Gerenciar transições de status (pendente -> tomada/pulada)
+- Calcular se dose está atrasada comparando scheduled_time com tempo atual
+- Registrar timestamps precisos para análise de adesão
+
+### 2.2.4. Classe Settings (Entidade)
+
+**Descrição:** Armazena configurações globais do aplicativo em padrão Singleton (sempre um único registro com id=1). Inclui preferências de interface como tema visual, configurações de lembretes, valores padrão para novos cadastros e flag de conclusão do onboarding. Garante persistência de preferências do usuário entre sessões.
+
+**Responsabilidades:**
+- Armazenar configurações globais do aplicativo
+- Fornecer acesso rápido ao modo de tema atual
+- Gerenciar flag de primeira utilização
+- Manter valores padrão para facilitar cadastros futuros
+
+### 2.2.5. Classe PrescriptionRepository (Repositório)
+
+**Descrição:** Implementa padrão Repository para abstração de acesso a dados de medicamentos. Encapsula toda lógica de persistência e recuperação da tabela prescriptions do SQLite através do Drift ORM. Fornece interface clara para operações CRUD e consultas especializadas, isolando controladores de detalhes de implementação do banco de dados.
+
+**Responsabilidades:**
+- Executar operações CRUD na tabela prescriptions
+- Fornecer consultas filtradas por perfil
+- Gerenciar transações de banco quando necessário
+- Converter entre objetos de domínio e registros de banco
+
+### 2.2.6. Classe ProfileRepository (Repositório)
+
+**Descrição:** Repositório responsável por acesso a dados de perfis de usuário. Gerencia operações na tabela users incluindo funcionalidade especializada de autenticação local para exclusão segura de perfis. Coordena exclusões em cascata através de constraints do banco de dados.
+
+**Responsabilidades:**
+- Executar operações CRUD na tabela users
+- Solicitar autenticação biométrica/PIN para operações sensíveis
+- Fornecer contagem de medicamentos associados a perfis
+- Gerenciar integridade referencial em exclusões
+
+### 2.2.7. Classe DoseEventRepository (Repositório)
+
+**Descrição:** Repositório especializado em gerenciamento de eventos de doses. Fornece consultas complexas para identificar doses pendentes, atrasadas, próximas doses de medicamentos específicos. Fundamental para funcionalidades de registro de administração e geração de notificações.
+
+**Responsabilidades:**
+- Executar operações CRUD na tabela dose_events
+- Consultar próxima dose pendente de medicamento específico
+- Listar doses pendentes globalmente ou por medicamento
+- Atualizar status de doses com timestamps precisos
+
+### 2.2.8. Classe SettingsRepository (Repositório)
+
+**Descrição:** Repositório singleton para acesso às configurações globais. Sempre trabalha com registro único (id=1) da tabela user_settings. Fornece métodos especializados para atualização de configurações específicas sem necessidade de carregar/salvar objeto completo.
+
+**Responsabilidades:**
+- Carregar e persistir configurações globais
+- Atualizar configurações individuais (tema, etc)
+- Gerenciar flag de primeira utilização
+- Garantir singleton (sempre um registro)
+
+### 2.2.9. Classe HomeController (Controlador)
+
+**Descrição:** Controlador principal da tela inicial do aplicativo. Gerencia estado de lista de medicamentos do perfil ativo, coordena mudança de perfis, executa operações de exclusão e gera textos para compartilhamento. Ponte entre interface HomeScreen e repositórios de dados.
+
+**Responsabilidades:**
+- Carregar e manter lista de medicamentos em memória
+- Gerenciar perfil atualmente ativo
+- Coordenar mudança entre perfis
+- Executar exclusão de medicamentos com feedback
+- Gerar texto formatado para compartilhamento
+
+### 2.2.10. Classe MedicationController (Controlador)
+
+**Descrição:** Controlador responsável por fluxo de cadastro e edição de medicamentos através do wizard de múltiplas etapas. Gerencia navegação entre telas, validação progressiva de dados, e persistência final. Mantém estado temporário em formData durante o fluxo.
+
+**Responsabilidades:**
+- Gerenciar navegação no wizard (próximo/anterior)
+- Validar dados de cada etapa antes de avançar
+- Manter dados temporários durante fluxo
+- Persistir medicamento completo ao final
+- Carregar dados para edição e aplicar alterações
+
+### 2.2.11. Classe ProfileController (Controlador)
+
+**Descrição:** Controlador dedicado ao gerenciamento de perfis. Coordena operações CRUD de perfis incluindo fluxo de autenticação para exclusão. Fornece informações auxiliares como contagem de medicamentos para exibição na interface.
+
+**Responsabilidades:**
+- Carregar e manter lista de perfis
+- Coordenar criação/edição/exclusão de perfis
+- Solicitar autenticação para operações sensíveis
+- Fornecer contagem de medicamentos por perfil
+- Gerenciar edição de perfil com validação
+
+### 2.2.12. Classe DoseController (Controlador)
+
+**Descrição:** Controlador especializado em operações relacionadas a doses de medicamentos. Coordena marcação de doses como tomadas ou puladas, carrega doses pendentes para exibição. Trabalha em conjunto com NotificationManager para sincronização de notificações.
+
+**Responsabilidades:**
+- Marcar doses como tomadas com timestamp atual
+- Marcar doses como puladas com motivo opcional
+- Carregar lista de doses pendentes
+- Coordenar com repositórios para persistência de status
+
+### 2.2.13. Classe SettingsController (Controlador)
+
+**Descrição:** Controlador de configurações do aplicativo. Gerencia carregamento e atualização de preferências globais, coordena mudanças de tema através do ThemeProvider, e controla flag de conclusão do onboarding.
+
+**Responsabilidades:**
+- Carregar configurações atuais
+- Atualizar tema e propagar mudança via ThemeProvider
+- Marcar onboarding como completo
+- Atualizar preferências de notificações globais
+
+### 2.2.14. Classe OnboardingController (Controlador)
+
+**Descrição:** Controlador do fluxo de primeira utilização. Gerencia navegação entre páginas explicativas, permite skip, e coordena setup inicial obrigatório incluindo criação do primeiro perfil. Marca conclusão do onboarding persistindo flag no banco.
+
+**Responsabilidades:**
+- Gerenciar navegação no PageView do onboarding
+- Permitir skip para setup inicial
+- Coordenar criação de primeiro perfil
+- Marcar onboarding como completo
+- Validar setup inicial antes de liberar acesso
+
+### 2.2.15. Classe ThemeProvider (Provider)
+
+**Descrição:** Provider global que gerencia estado do tema visual do aplicativo. Implementa ChangeNotifier para notificar toda árvore de widgets sobre mudanças de tema. Coordena com MaterialApp para aplicar ThemeData apropriado.
+
+**Responsabilidades:**
+- Manter modo de tema atual em memória
+- Notificar widgets sobre mudanças (notifyListeners)
+- Fornecer ThemeData apropriado para MaterialApp
+- Responder a mudanças de tema do sistema quando modo = 'system'
+
+### 2.2.16. Classe NotificationManager (Manager)
+
+**Descrição:** Gerenciador de notificações locais do aplicativo. Encapsula toda lógica de interação com flutter_local_notifications, cálculo de horários de notificação baseado em configurações individuais de medicamentos, e agendamento no sistema operacional.
+
+**Responsabilidades:**
+- Inicializar plugin de notificações
+- Agendar notificações baseado em configuração JSON
+- Calcular horários com offsets (adiantamento/atraso)
+- Cancelar notificações de medicamentos excluídos
+- Lidar com permissões de notificação
 
 ---
