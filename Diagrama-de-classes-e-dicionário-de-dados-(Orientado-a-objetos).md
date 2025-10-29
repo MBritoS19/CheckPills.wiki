@@ -304,4 +304,99 @@ classDiagram
 - Garantir criação de configurações padrão ao criar perfil
 - Gerenciar relacionamento 1:1 com tabela users
 
-**Mét
+**Métodos principais:**
+- `watchSettingsForUser(int userId)`: Stream observável das configurações
+- `getSettingsForUser(int userId)`: Future para busca pontual
+- `updateSettingsForUser(UserSettingsCompanion)`: Upsert de configurações
+
+### 2.2.9. Classe UserProvider (Provider)
+
+**Descrição:** Provider central que gerencia estado de perfis de usuário e perfil ativo usando ChangeNotifier do Flutter. Mantém lista completa de perfis, referência ao perfil atualmente selecionado, e controla inicialização assíncrona através de Completer. Persiste último perfil ativo no SharedPreferences e observa mudanças na tabela users através de Stream. É a fonte única de verdade para informações de perfil, sendo observado por UserSettingsProvider e MedicationProvider.
+
+**Responsabilidades:**
+- Manter lista de todos os perfis e perfil ativo em memória
+- Gerenciar seleção de perfil e persistir escolha em SharedPreferences
+- Coordenar operações CRUD de perfis através de ProfileRepository
+- Controlar inicialização assíncrona e sinalizar conclusão via Completer
+- Notificar listeners sobre mudanças através de notifyListeners()
+- Criar perfil padrão "Perfil Principal" se necessário
+
+**Atributos principais:**
+- `_activeUser`: Perfil atualmente selecionado
+- `_allUsers`: Lista completa de perfis carregada via Stream
+- `_isInitialized`: Flag de conclusão da inicialização
+- `_initializationCompleter`: Completer para sincronização assíncrona
+
+**Métodos principais:**
+- `selectUser(User)`: Altera perfil ativo e persiste no SharedPreferences
+- `addUser(String name)`: Cria novo perfil com configurações padrão
+- `deleteUser(int userId)`: Remove perfil via CASCADE
+- `updateUser(UsersCompanion)`: Atualiza perfil existente
+
+### 2.2.10. Classe UserSettingsProvider (Provider)
+
+**Descrição:** Provider que gerencia estado de configurações do perfil ativo usando ChangeNotifier. Observa mudanças no UserProvider para recarregar configurações quando perfil ativo muda. Mantém Stream ativo para observar mudanças na tabela user_settings e cancela subscription anterior ao trocar de perfil para evitar memory leaks. Fornece interface simples para atualizar configurações individuais.
+
+**Responsabilidades:**
+- Carregar e manter configurações do perfil ativo em memória
+- Observar mudanças em UserProvider para recarregar quando perfil muda
+- Gerenciar lifecycle de Streams (cancelar ao trocar perfil)
+- Atualizar configurações através de SettingsRepository
+- Notificar listeners sobre mudanças de configuração
+- Garantir que userId correto seja usado em operações
+
+**Atributos principais:**
+- `_settings`: Configurações atuais do perfil ativo
+- `_settingsSubscription`: Stream ativo cancelado ao trocar perfil
+
+**Métodos principais:**
+- `updateSettings(UserSettingsCompanion)`: Atualiza e persiste configurações
+
+### 2.2.11. Classe MedicationProvider (Provider)
+
+**Descrição:** Provider complexo que gerencia estado de medicamentos e eventos de doses usando ChangeNotifier. Observa mudanças no UserProvider para recarregar dados quando perfil ativo muda. Mantém múltiplos Streams ativos (prescrições, doses do dia, todas doses) e cancela subscriptions ao trocar perfil. Implementa lógica de negócio para marcar doses, gerenciar estoque, pular doses e reagendar. Ordena doses por prioridade (atrasadas, pendentes, completas) para exibição otimizada.
+
+**Responsabilidades:**
+- Carregar e manter medicamentos do perfil ativo via Stream
+- Gerenciar doses do dia selecionado através de fetchDoseEventsForDay
+- Manter mapa de doses por dia para calendário (eventsByDay)
+- Implementar lógica de marcar dose como tomada/pulada
+- Gerenciar estoque automaticamente ao marcar doses
+- Calcular e retornar alertas de estoque baixo (retorna bool)
+- Pular doses e adicionar dose extra no final do tratamento
+- Desfazer status de doses (undoSkipDose)
+- Reagendar doses únicas
+- Ordenar doses por prioridade para exibição
+
+**Atributos principais:**
+- `_prescriptionList`: Medicamentos do perfil ativo
+- `_doseEventsForDay`: Doses do dia selecionado (ordenadas)
+- `_eventsByDay`: Mapa de doses organizadas por data
+
+**Métodos principais:**
+- `toggleDoseStatus(DoseEventWithPrescription)`: Retorna bool indicando se deve alertar estoque
+- `skipDoseAndReschedule(DoseEventWithPrescription)`: Pula e adiciona dose no final
+- `undoSkipDose(DoseEventWithPrescription)`: Reverte e remove dose adicionada
+- `rescheduleSingleDose(int doseId, DateTime newTime)`: Reagenda dose única
+- `markDoseAsSkipped(int doseId)`: Marca como pulada sem reagendar
+
+### 2.2.12. Classe NotificationService (Serviço)
+
+**Descrição:** Serviço Singleton que gerencia notificações locais através do flutter_local_notifications. Encapsula toda lógica de inicialização do plugin, solicitação de permissões, agendamento de notificações e cancelamento. Fornece métodos para agendar notificações individuais e cancelar todas de uma prescrição específica. Atualmente possui estrutura básica para expansão futura com lógica de cálculo de horários baseado nas configurações de cada medicamento.
+
+**Responsabilidades:**
+- Inicializar plugin de notificações (Android e iOS)
+- Solicitar permissões de notificação em runtime
+- Agendar notificações individuais com ID único
+- Cancelar notificações específicas ou todas de uma prescrição
+- Preparar estrutura para cálculo de horários com offsets
+
+**Métodos principais:**
+- `init()`: Inicializa plugin com configurações de cada plataforma
+- `requestPermissions()`: Solicita permissões específicas iOS/Android
+- `scheduleNotification(...)`: Agenda notificação futura (estrutura para implementação)
+- `cancelNotification(int id)`: Cancela notificação específica
+- `cancelAllNotificationsForPrescription(int id)`: Cancela todas de uma prescrição
+
+---
+
