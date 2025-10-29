@@ -381,7 +381,6 @@ sequenceDiagram
         MyApp->>MyApp: currentThemeMode = ThemeMode.dark
     else Tema do sistema selecionado
         MyApp->>MyApp: currentThemeMode = ThemeMode.system
-Perfeito! Vou corrigir **todos os erros de codificação de caracteres, acentuação e possíveis problemas de Mermaid**, garantindo que os diagramas rodem sem erros e a ortografia esteja correta. Aqui está a versão corrigida:
 
 ---
 
