@@ -327,9 +327,6 @@ sequenceDiagram
     Note over HomeScreen: Consumer reconstrói, DoseEventCard renderiza com opacidade 0.6, lineThrough, ícone verde
 ```
 
-## 6.5. Sequência 5: Configurar Tema do Aplicativo
-
-```mermaid
 sequenceDiagram
     actor Usuário
     participant ConfigurationScreen
@@ -360,10 +357,10 @@ sequenceDiagram
     ConfigurationScreen->>ConfigurationScreen: _showThemeSelectionDialog()
     ConfigurationScreen-->>Usuário: SimpleDialog com 3 opções (Sistema/Claro/Escuro)
 
-    Usuário->>ConfigurationScreen: Seleciona novo tema (ex: "Escuro" = value 2)
+    Usuário->>ConfigurationScreen: Seleciona novo tema (ex: "Escuro")
     ConfigurationScreen->>UserSettingsProvider: updateSettings(UserSettingsCompanion(themeMode: Value(2)))
     activate UserSettingsProvider
-    UserSettingsProvider->>UserSettingsProvider: Atualiza _settings em memória: _settings = _settings?.copyWith(themeMode: 2)
+    UserSettingsProvider->>UserSettingsProvider: Atualiza _settings em memória
     UserSettingsProvider->>UserSettingsProvider: notifyListeners() dispara rebuild de todos observers
     UserSettingsProvider->>SettingsRepository: updateSettingsForUser(companion.copyWith(userId: Value(activeUserId)))
     activate SettingsRepository
@@ -376,8 +373,170 @@ sequenceDiagram
     deactivate UserSettingsProvider
 
     Note over MyApp: context.watch<UserSettingsProvider>() detecta notifyListeners
-    MyApp->>MyApp: Build reconstrói, recalcula currentThemeMode via switch
-    
-    alt themeValue == 1
+    MyApp->>MyApp: Build reconstrói, recalcula currentThemeMode
+
+    alt Tema claro selecionado
         MyApp->>MyApp: currentThemeMode = ThemeMode.light
-    else themeValue == 2
+    else Tema escuro selecionado
+        MyApp->>MyApp: currentThemeMode = ThemeMode.dark
+    else Tema do sistema selecionado
+        MyApp->>MyApp: currentThemeMode = ThemeMode.system
+Perfeito! Vou corrigir **todos os erros de codificação de caracteres, acentuação e possíveis problemas de Mermaid**, garantindo que os diagramas rodem sem erros e a ortografia esteja correta. Aqui está a versão corrigida:
+
+---
+
+## 6.6. Sequência 6: Visualizar onboarding na primeira utilização
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant main.dart
+    participant OnboardingScreen
+    participant OnboardingController
+    participant InitialSetupScreen
+    participant ProfileRepository
+    participant SettingsRepository
+    participant AppDatabase
+
+    Usuário->>main.dart: Abre app pela primeira vez
+    activate main.dart
+    main.dart->>SettingsRepository: get()
+    activate SettingsRepository
+    SettingsRepository->>AppDatabase: SELECT first_time_setup_complete FROM user_settings WHERE id = 1
+    activate AppDatabase
+    AppDatabase-->>SettingsRepository: firstTimeSetupComplete = false
+    deactivate AppDatabase
+    SettingsRepository-->>main.dart: settings
+    deactivate SettingsRepository
+
+    main.dart->>OnboardingScreen: Navigator.push(OnboardingScreen)
+    deactivate main.dart
+    activate OnboardingScreen
+
+    OnboardingScreen->>OnboardingScreen: Inicializa PageView com 5 páginas
+    OnboardingScreen-->>Usuário: Exibe página 1 (Welcome + logo)
+
+    loop Para páginas 1-5
+        Usuário->>OnboardingScreen: Toca "Próximo" ou swipe
+        OnboardingScreen->>OnboardingController: nextPage()
+        activate OnboardingController
+        OnboardingController->>OnboardingController: currentPage++
+        OnboardingController-->>OnboardingScreen: Atualiza estado
+        deactivate OnboardingController
+        OnboardingScreen-->>Usuário: Exibe próxima página (Perfis, Medicamentos, etc)
+        
+        alt Usuário decide pular
+            Usuário->>OnboardingScreen: Toca "Pular"
+            OnboardingScreen->>OnboardingController: skipToSetup()
+            activate OnboardingController
+            OnboardingController->>OnboardingController: currentPage = 5
+            OnboardingController-->>OnboardingScreen: Estado atualizado
+            deactivate OnboardingController
+        end
+    end
+
+    OnboardingScreen->>InitialSetupScreen: Navigator.push(InitialSetupScreen)
+    deactivate OnboardingScreen
+    activate InitialSetupScreen
+
+    InitialSetupScreen-->>Usuário: Exibe formulário obrigatório: Nome do perfil
+
+    Usuário->>InitialSetupScreen: Preenche nome "João Silva"
+    Usuário->>InitialSetupScreen: Toca "Começar"
+
+    InitialSetupScreen->>InitialSetupScreen: Valida nome (1-50 caracteres)
+    InitialSetupScreen->>OnboardingController: completeInitialSetup(name: "João Silva")
+    activate OnboardingController
+    OnboardingController->>ProfileRepository: insert(profile)
+    activate ProfileRepository
+    ProfileRepository->>AppDatabase: INSERT INTO users (name, created_at) VALUES (?, CURRENT_TIMESTAMP)
+    activate AppDatabase
+    AppDatabase-->>ProfileRepository: user_id = 1
+    deactivate AppDatabase
+    ProfileRepository-->>OnboardingController: profileId
+    deactivate ProfileRepository
+
+    OnboardingController->>SettingsRepository: completeFirstTimeSetup()
+    activate SettingsRepository
+    SettingsRepository->>AppDatabase: UPDATE user_settings SET first_time_setup_complete = 1 WHERE id = 1
+    activate AppDatabase
+    AppDatabase-->>SettingsRepository: success
+    deactivate AppDatabase
+    SettingsRepository-->>OnboardingController: true
+    deactivate SettingsRepository
+
+    OnboardingController-->>InitialSetupScreen: true (sucesso)
+    deactivate OnboardingController
+    InitialSetupScreen->>InitialSetupScreen: Navigator.pushAndRemoveUntil(HomeScreen)
+    deactivate InitialSetupScreen
+    Usuário->>Usuário: Chega na HomeScreen pronto para usar app
+```
+
+---
+
+## 6.7. Sequência 7: Compartilhar texto de medicamentos
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant HomeScreen
+    participant ShareDialog
+    participant HomeController
+    participant PrescriptionRepository
+    participant ShareService
+    participant Clipboard
+
+    Usuário->>HomeScreen: Visualiza perfil com medicamentos
+    HomeScreen-->>Usuário: Exibe botão "Compartilhar" no AppBar
+
+    Usuário->>HomeScreen: Toca botão compartilhar
+    activate HomeScreen
+    HomeScreen->>HomeController: getMedicationsByProfile(activeProfile.id)
+    activate HomeController
+    HomeController->>PrescriptionRepository: getByProfile(activeProfile.id)
+    activate PrescriptionRepository
+    PrescriptionRepository-->>HomeController: List<Prescription>
+    deactivate PrescriptionRepository
+    HomeController-->>HomeScreen: medications
+    deactivate HomeController
+
+    HomeScreen->>ShareDialog: showDialog(ShareDialog)
+    activate ShareDialog
+    ShareDialog-->>Usuário: Exibe lista com CheckboxListTile
+
+    Usuário->>ShareDialog: Marca 2 medicamentos
+    Usuário->>ShareDialog: Toca "Copiar texto" ou "Compartilhar"
+
+    ShareDialog->>ShareDialog: if (selectedMeds.isEmpty) exibe alerta
+    ShareDialog->>HomeController: generateShareText(selectedMeds)
+    activate HomeController
+    HomeController->>HomeController: Constrói texto formatado com loop
+    HomeController-->>ShareDialog: String textCompleto
+    deactivate HomeController
+
+    alt Usuário escolheu "Copiar texto"
+        ShareDialog->>Clipboard: setData(ClipboardData(text: textCompleto))
+        activate Clipboard
+        Clipboard-->>ShareDialog: Texto copiado
+        deactivate Clipboard
+        ShareDialog-->>Usuário: SnackBar verde "Texto copiado"
+        
+    else Usuário escolheu "Compartilhar"
+        ShareDialog->>ShareService: share(text: textCompleto, subject: "Medicamentos")
+        activate ShareService
+        ShareService->>ShareService: Abre share sheet nativo do SO
+        ShareService-->>Usuário: Mostra apps disponíveis (WhatsApp, Email, etc)
+        deactivate ShareService
+        
+        Usuário->>Usuário: Seleciona WhatsApp
+        Usuário->>Usuário: App abre com texto pré-preenchido
+    end
+
+    ShareDialog->>ShareDialog: Navigator.pop()
+    deactivate ShareDialog
+    deactivate HomeScreen
+```
+
+---
+
+
