@@ -168,72 +168,55 @@ sequenceDiagram
     Note over HomeScreen: Stream watchAllPrescriptionsForUser detecta INSERT, Consumer reconstrói
 ```
 
-## 6.3. Sequência 3: Excluir Perfil com Autenticação
+## 6.3. Sequência 3: Login de Usuário
 
 ```mermaid
 sequenceDiagram
     actor Usuário
-    participant ProfileManagementScreen
-    participant LocalAuthentication
-    participant UserProvider
-    participant ProfileRepository
+    participant LoginScreen
+    participant AuthController
+    participant UserRepository
     participant AppDatabase
+    participant UserProvider
 
-    Usuário->>ProfileManagementScreen: Visualiza lista de perfis
-    activate ProfileManagementScreen
-    ProfileManagementScreen-->>Usuário: Exibe Cards com PopupMenuButton (enabled se >1 perfil)
+    Usuário->>LoginScreen: Abre tela de login
+    activate LoginScreen
+    LoginScreen-->>Usuário: Exibe campos Email e Senha, botão "Entrar"
 
-    Usuário->>ProfileManagementScreen: Toca "Excluir" em perfil
-    ProfileManagementScreen->>ProfileManagementScreen: _showConfirmDeleteDialog(userToDelete)
-    ProfileManagementScreen-->>Usuário: AlertDialog "Confirmar Exclusão" com aviso de perda de dados
+    Usuário->>LoginScreen: Preenche email e senha
+    Usuário->>LoginScreen: Toca "Entrar"
+    LoginScreen->>AuthController: login(email, senha)
+    activate AuthController
 
-    Usuário->>ProfileManagementScreen: Toca "Excluir" (confirma)
-    ProfileManagementScreen->>ProfileManagementScreen: Navigator.pop(), chama _authenticateAndDelete()
-    ProfileManagementScreen->>LocalAuthentication: authenticate(localizedReason: "Por favor, autentique-se...")
-    activate LocalAuthentication
-    LocalAuthentication-->>Usuário: Dialog nativo de autenticação (biometria/PIN)
+    AuthController->>UserRepository: getUserByEmail(email)
+    activate UserRepository
+    UserRepository->>AppDatabase: SELECT * FROM users WHERE email=?
+    activate AppDatabase
+    AppDatabase-->>UserRepository: Retorna usuário
+    deactivate AppDatabase
+    UserRepository-->>AuthController: usuário
+    deactivate UserRepository
 
-    alt Autenticação bem-sucedida
-        Usuário->>LocalAuthentication: Biometria reconhecida ou PIN correto
-        LocalAuthentication-->>ProfileManagementScreen: didAuthenticate = true
-        deactivate LocalAuthentication
-        
-        ProfileManagementScreen->>UserProvider: deleteUser(userToDelete.id)
+    alt Usuário encontrado e senha correta
+        AuthController->>UserProvider: setActiveUser(user)
         activate UserProvider
-        UserProvider->>ProfileRepository: deleteUser(id)
-        activate ProfileRepository
-        ProfileRepository->>AppDatabase: DELETE FROM users WHERE id=? via Drift
-        activate AppDatabase
-        Note right of AppDatabase: CASCADE remove user_settings,<br/>prescriptions, dose_events
-        AppDatabase-->>ProfileRepository: affected_rows
-        deactivate AppDatabase
-        ProfileRepository-->>UserProvider: affected_rows
-        deactivate ProfileRepository
-        
-        UserProvider->>UserProvider: Stream watchAllUsers detecta DELETE, atualiza _allUsers
-        UserProvider->>UserProvider: Se deletado era activeUser, seleciona users.first como novo activeUser
-        UserProvider->>UserProvider: notifyListeners() reconstrói observers
-        UserProvider-->>ProfileManagementScreen: Sucesso
+        UserProvider->>UserProvider: notifyListeners()
+        UserProvider-->>AuthController: Atualizado
         deactivate UserProvider
-        ProfileManagementScreen-->>Usuário: SnackBar verde "Perfil excluído com sucesso"
-        
-    else Autenticação falhou
-        Usuário->>LocalAuthentication: Biometria não reconhecida ou PIN incorreto
-        LocalAuthentication-->>ProfileManagementScreen: didAuthenticate = false
-        deactivate LocalAuthentication
-        ProfileManagementScreen-->>Usuário: SnackBar laranja "Exclusão cancelada"
-        
-    else Erro de plataforma (NotEnrolled, NotAvailable, LockedOut)
-        LocalAuthentication-->>ProfileManagementScreen: PlatformException com e.code
-        deactivate LocalAuthentication
-        ProfileManagementScreen->>ProfileManagementScreen: Mapeia e.code para mensagem legível
-        ProfileManagementScreen-->>Usuário: SnackBar vermelha com erro específico
+
+        AuthController-->>LoginScreen: login sucesso
+        deactivate AuthController
+        LoginScreen->>LoginScreen: Navigator.pushAndRemoveUntil(HomeScreen)
+        deactivate LoginScreen
+        Usuário->>Usuário: Chega na HomeScreen
+    else Usuário não encontrado ou senha incorreta
+        AuthController-->>LoginScreen: login falhou
+        deactivate AuthController
+        LoginScreen-->>Usuário: Mostra SnackBar vermelho "Email ou senha incorretos"
     end
-    deactivate ProfileManagementScreen
-    
-    Note over MedicationProvider: Observa UserProvider, detecta mudança de activeUser
-    Note over MedicationProvider: _loadDataForActiveUser() recarrega medicamentos do novo perfil
 ```
+
+---
 
 ## 6.4. Sequência 4: Marcar Dose como Tomada
 
@@ -326,6 +309,9 @@ sequenceDiagram
     Note over HomeScreen: Streams detectam UPDATEs, MedicationProvider atualiza listas
     Note over HomeScreen: Consumer reconstrói, DoseEventCard renderiza com opacidade 0.6, lineThrough, ícone verde
 ```
+
+---
+
 ## 6.5. Sequência 5: Configurar Tema do Aplicativo
 
 ```mermaid
@@ -383,6 +369,8 @@ sequenceDiagram
         MyApp->>MyApp: currentThemeMode = ThemeMode.dark
     else Tema do sistema selecionado
         MyApp->>MyApp: currentThemeMode = ThemeMode.system
+    end
+```
 
 ---
 
