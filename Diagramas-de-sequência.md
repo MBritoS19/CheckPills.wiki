@@ -326,7 +326,9 @@ sequenceDiagram
     Note over HomeScreen: Streams detectam UPDATEs, MedicationProvider atualiza listas
     Note over HomeScreen: Consumer reconstrói, DoseEventCard renderiza com opacidade 0.6, lineThrough, ícone verde
 ```
+## 6.5. Sequência 5: Configurar Tema do Aplicativo
 
+```mermaid
 sequenceDiagram
     actor Usuário
     participant ConfigurationScreen
