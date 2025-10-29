@@ -1,267 +1,383 @@
-# 6 DIAGRAMAS DE SEQUÊNCIA
+# 6. Diagramas de Sequência
 
-## UC01 - Exibir lista de medicamentos
+## 6.1. Sequência 1: Exibir Lista de Medicamentos
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuário
-    participant HS as HomeScreen
-    participant HC as HomeController
-    participant PR as PrescriptionsDao
-    participant DB as AppDatabase
+    actor Usuário
+    participant AppInitializer
+    participant UserProvider
+    participant MedicationProvider
+    participant PrescriptionRepository
+    participant DoseEventRepository
+    participant AppDatabase
+    participant HomeScreen
+
+    Usuário->>AppInitializer: Abre aplicativo
+    activate AppInitializer
+    AppInitializer->>UserProvider: Aguarda initializationDone (Completer)
+    activate UserProvider
+    UserProvider->>AppDatabase: watchAllUsers() Stream
+    activate AppDatabase
+    AppDatabase-->>UserProvider: List<User> via Stream
+    deactivate AppDatabase
+    UserProvider->>UserProvider: Seleciona activeUser (último do SharedPreferences ou primeiro)
+    UserProvider-->>AppInitializer: Completer.complete()
+    deactivate UserProvider
     
-    U->>HS: Abre aplicativo
-    HS->>HC: LoadMedications()
-    HC->>PR: watchAllPrescriptionsForUser(userId)
-    PR->>DB: SELECT * FROM prescriptions WHERE user_id = ? ORDER BY first_dose_time ASC
-    DB-->>PR: List<Prescription>
-    PR-->>HC: Stream<List<Prescription>>
-    HC-->>HS: medications updated
-    HS->>HS: BuildMedicationList()
-    alt Lista não vazia
-        HS-->>U: Exibe cartões de medicamentos
-    else Lista vazia
-        HS->>HS: ShowEmptyState()
-        HS-->>U: Exibe estado vazio
+    AppInitializer->>AppInitializer: Verifica flag 'onboarding_concluido'
+    alt Onboarding concluído
+        AppInitializer->>HomeScreen: Renderiza MainScreen/HomeScreen
+        activate HomeScreen
+        HomeScreen->>MedicationProvider: Observa via Consumer
+        activate MedicationProvider
+        MedicationProvider->>UserProvider: Observa activeUser changes
+        MedicationProvider->>PrescriptionRepository: watchAllPrescriptionsForUser(userId) Stream
+        activate PrescriptionRepository
+        PrescriptionRepository->>AppDatabase: SELECT * FROM prescriptions WHERE user_id=? via Drift
+        activate AppDatabase
+        AppDatabase-->>PrescriptionRepository: List<Prescription> via Stream
+        deactivate AppDatabase
+        PrescriptionRepository-->>MedicationProvider: Stream emite _prescriptionList
+        deactivate PrescriptionRepository
+        
+        MedicationProvider->>DoseEventRepository: watchDoseEventsForDay(userId, hoje) Stream
+        activate DoseEventRepository
+        DoseEventRepository->>AppDatabase: SELECT com JOIN prescriptions WHERE userId=? AND date=hoje
+        activate AppDatabase
+        AppDatabase-->>DoseEventRepository: List<DoseEventWithPrescription> via Stream
+        deactivate AppDatabase
+        DoseEventRepository-->>MedicationProvider: Stream emite doseEventsForDay
+        deactivate DoseEventRepository
+        
+        MedicationProvider->>MedicationProvider: _sortDoseEvents() por prioridade e horário
+        MedicationProvider-->>HomeScreen: notifyListeners() atualiza Consumer
+        deactivate MedicationProvider
+        
+        HomeScreen->>HomeScreen: buildMedicationList() com separadores de status
+        
+        alt Lista não vazia
+            HomeScreen-->>Usuário: Exibe DoseEventCards ordenados (atrasadas/pendentes/completas)
+        else Lista vazia E tutorial ativo
+            HomeScreen-->>Usuário: Exibe TutorialDoseCardPlaceholder com Showcase
+        else Lista vazia E tutorial completo
+            HomeScreen-->>Usuário: Exibe "Nenhuma dose para este dia."
+        end
+        deactivate HomeScreen
+    else Onboarding pendente
+        AppInitializer->>AppInitializer: Renderiza OnboardingScreen
     end
+    deactivate AppInitializer
 ```
 
-## UC02 - Cadastrar novo medicamento
+## 6.2. Sequência 2: Cadastrar Novo Medicamento
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuário
-    participant AMW as AddMedicationWizard
-    participant AMC as AddMedicationController
-    participant PR as PrescriptionsDao
-    participant DB as AppDatabase
+    actor Usuário
+    participant HomeScreen
+    participant AddMedicationScreen
+    participant ImagePicker
+    participant MedicationProvider
+    participant PrescriptionRepository
+    participant DoseEventRepository
+    participant AppDatabase
+
+    Usuário->>HomeScreen: Toca FAB "+" (FloatingActionButton)
+    activate HomeScreen
+    HomeScreen->>AddMedicationScreen: showModalBottomSheet(AddMedicationScreen)
+    deactivate HomeScreen
+    activate AddMedicationScreen
     
-    U->>AMW: Toca "Adicionar Medicamento"
-    AMW->>AMC: initialize()
-    AMC->>AMC: currentStep = 0
-    
-    loop Para cada tela do wizard (0-5)
-        AMW->>AMC: BuildStepContent(step)
-        AMC-->>AMW: Retorna formulário da tela
-        AMW-->>U: Exibe formulário
-        U->>AMW: Preenche dados
-        AMW->>AMC: ValidateCurrentStep()
-        AMC-->>AMW: validation result
+    AddMedicationScreen->>AddMedicationScreen: Inicializa controllers e PageView (currentPage=0)
+    AddMedicationScreen-->>Usuário: Exibe tela 0 (Nome + Imagem opcional)
+
+    loop Para cada tela do wizard (0 a 5-7 dependendo de _isSingleDose)
+        Usuário->>AddMedicationScreen: Preenche dados
+        
+        opt Se usuário toca imagem
+            AddMedicationScreen->>ImagePicker: pickImage(source: camera ou gallery)
+            activate ImagePicker
+            ImagePicker-->>AddMedicationScreen: XFile ou null se cancelado
+            deactivate ImagePicker
+            AddMedicationScreen->>AddMedicationScreen: Copia para ApplicationDocumentsDirectory, salva _imagePath
+        end
+        
+        Usuário->>AddMedicationScreen: Toca "Próximo"
+        AddMedicationScreen->>AddMedicationScreen: _validatePage() verifica dados atuais
+        
         alt Dados válidos
-            U->>AMW: Toca "Próximo"
-            AMW->>AMC: NextStep()
-            AMC->>AMC: currentStep++
+            AddMedicationScreen->>AddMedicationScreen: Armazena em controllers, currentPage++
+            AddMedicationScreen->>AddMedicationScreen: _handleFocusRequest(newPage) agenda foco após 400ms
+            AddMedicationScreen-->>Usuário: Exibe próxima tela com animação
         else Dados inválidos
-            AMW-->>U: Exibe erros de validação
+            AddMedicationScreen-->>Usuário: Botão "Próximo" permanece desabilitado (visual)
         end
     end
-    
-    U->>AMW: Toca "Concluir"
-    AMW->>AMC: SaveMedication()
-    AMC->>AMC: ValidateData()
-    AMC->>PR: addPrescription(companion)
-    PR->>DB: INSERT INTO prescriptions (name, dose_description, type, stock, user_id, first_dose_time, interval_value, interval_unit, is_continuous, duration_treatment, unit_treatment, notes, image_path) VALUES (...)
-    DB-->>PR: prescription_id
-    PR-->>AMC: prescription_id
-    AMC-->>AMW: true (sucesso)
-    AMW-->>U: Navega para HomeScreen
-```
 
-## UC03 - Excluir medicamento
+    Usuário->>AddMedicationScreen: Toca "Salvar Medicamento" na tela final
+    AddMedicationScreen->>AddMedicationScreen: _onSave() constrói PrescriptionsCompanion
+    AddMedicationScreen->>MedicationProvider: addPrescription(companion)
+    activate MedicationProvider
+    MedicationProvider->>MedicationProvider: Adiciona userId do activeUser via copyWith
+    MedicationProvider->>PrescriptionRepository: addPrescription(companionComUserId)
+    activate PrescriptionRepository
+    PrescriptionRepository->>AppDatabase: INSERT INTO prescriptions (...) via Drift
+    activate AppDatabase
+    AppDatabase-->>PrescriptionRepository: prescription_id (novo ID)
+    deactivate AppDatabase
+    PrescriptionRepository-->>MedicationProvider: Future<int> newId
+    deactivate PrescriptionRepository
 
-```mermaid
-sequenceDiagram
-    participant U as Usuário
-    participant HS as HomeScreen
-    participant HC as HomeController
-    participant PR as PrescriptionsDao
-    participant DB as AppDatabase
-    
-    U->>HS: Swipe left no cartão
-    HS->>HS: Revela ícone de exclusão
-    U->>HS: Toca ícone de lixeira
-    HS->>HS: Exibe diálogo de confirmação
-    U->>HS: Confirma exclusão
-    HS->>HC: DeleteMedication(id)
-    HC->>PR: deletePrescription(id)
-    PR->>DB: DELETE FROM prescriptions WHERE id = ?
-    DB-->>PR: affected_rows
-    PR-->>HC: affected_rows > 0
-    alt Exclusão bem-sucedida
-        HC-->>HS: true
-        HS->>HS: Remove cartão da lista
-        HS-->>U: Lista atualizada
-    else Falha na exclusão
-        HC-->>HS: false
-        HS->>HS: Exibe SnackBar erro
-        HS-->>U: "Erro ao excluir medicamento"
-    end
-```
+    MedicationProvider->>PrescriptionRepository: getPrescriptionById(newId)
+    activate PrescriptionRepository
+    PrescriptionRepository->>AppDatabase: SELECT * WHERE id=?
+    activate AppDatabase
+    AppDatabase-->>PrescriptionRepository: Prescription completo
+    deactivate AppDatabase
+    PrescriptionRepository-->>MedicationProvider: newPrescription
+    deactivate PrescriptionRepository
 
-## UC04 - Editar medicamento
-
-```mermaid
-sequenceDiagram
-    participant U as Usuário
-    participant HS as HomeScreen
-    participant EMC as EditMedicationController
-    participant AMW as AddMedicationWizard
-    participant PR as PrescriptionsDao
-    participant DB as AppDatabase
+    MedicationProvider->>MedicationProvider: _generateAndInsertDoseEvents(newPrescription)
     
-    U->>HS: Seleciona medicamento
-    U->>HS: Toca "Editar"
-    HS->>EMC: LoadMedicationData(id)
-    EMC->>PR: getPrescriptionById(id)
-    PR->>DB: SELECT * FROM prescriptions WHERE id = ?
-    DB-->>PR: Prescription
-    PR-->>EMC: Prescription
-    EMC->>EMC: originalMedication = prescription
-    EMC->>EMC: Preenche formData
-    EMC-->>AMW: Dados carregados
-    
-    loop Para cada tela do wizard
-        AMW->>EMC: BuildStepContent(step)
-        EMC-->>AMW: Formulário pré-preenchido
-        U->>AMW: Modifica dados
-        AMW->>EMC: ValidateChanges()
-        EMC->>EMC: hasChanges = true
-        U->>AMW: Toca "Próximo/Anterior"
-    end
-    
-    U->>AMW: Toca "Salvar alterações"
-    AMW->>EMC: SaveChanges()
-    EMC->>EMC: ValidateChanges()
-    EMC->>PR: updatePrescription(companion)
-    PR->>DB: UPDATE prescriptions SET name=?, dose_description=?, type=?, stock=?, interval_value=?, interval_unit=?, is_continuous=?, duration_treatment=?, unit_treatment=?, first_dose_time=?, notes=?, image_path=?, updated_at=? WHERE id=?
-    DB-->>PR: affected_rows
-    PR-->>EMC: success
-    EMC-->>AMW: true
-    AMW-->>U: Navega para HomeScreen
-```
-
-## UC05 - Gerenciar perfis
-
-```mermaid
-sequenceDiagram
-    participant U as Usuário
-    participant PS as ProfileScreen
-    participant PC as ProfileController
-    participant UD as UsersDao
-    participant DB as AppDatabase
-    participant Auth as Sistema Autenticação
-    
-    U->>PS: Acessa "Gerenciar perfis"
-    PS->>PC: LoadProfiles()
-    PC->>UD: getAllUsers()
-    UD->>DB: SELECT * FROM users ORDER BY created_at DESC
-    DB-->>UD: List<User>
-    UD-->>PC: List<User>
-    PC-->>PS: profiles updated
-    PS->>PS: BuildProfileList()
-    PS-->>U: Exibe lista de perfis
-    
-    alt Criar perfil
-        U->>PS: Toca "Adicionar perfil"
-        PS->>PS: ShowProfileForm(null)
-        PS-->>U: Exibe formulário
-        U->>PS: Preenche nome e foto
-        U->>PS: Toca "Salvar"
-        PS->>PC: CreateProfile(profileData)
-        PC->>UD: addUser(companion)
-        UD->>DB: INSERT INTO users (name, created_at) VALUES (?, ?)
-        DB-->>UD: user_id
-        UD-->>PC: user_id
-        PC-->>PS: true
-        PS-->>U: Perfil criado
-        
-    else Editar perfil
-        U->>PS: Seleciona perfil
-        U->>PS: Toca "Editar"
-        PS->>PS: ShowProfileForm(profile)
-        U->>PS: Modifica dados
-        U->>PS: Toca "Salvar"
-        PS->>PC: UpdateProfile(profile, newData)
-        PC->>UD: updateUser(companion)
-        UD->>DB: UPDATE users SET name=?, updated_at=? WHERE id=?
-        DB-->>UD: affected_rows
-        UD-->>PC: success
-        PC-->>PS: true
-        PS-->>U: Perfil atualizado
-        
-    else Excluir perfil
-        U->>PS: Seleciona perfil
-        U->>PS: Toca "Excluir"
-        PS->>PC: DeleteProfile(id)
-        PC->>Auth: Solicita autenticação biométrica/PIN
-        Auth-->>PC: Resultado autenticação
-        alt Autenticação bem-sucedida
-            PC->>UD: deleteUser(id)
-            UD->>DB: DELETE FROM users WHERE id = ? (CASCADE)
-            DB-->>UD: affected_rows
-            UD-->>PC: success
-            PC-->>PS: true
-            PS-->>U: Perfil removido
-        else Falha na autenticação
-            PC-->>PS: false
-            PS->>PS: Exibe SnackBar
-            PS-->>U: "Autenticação necessária"
+    alt intervalValue == 0 (dose única)
+        MedicationProvider->>DoseEventRepository: addDoseEvent(1 evento em firstDoseTime)
+        activate DoseEventRepository
+        DoseEventRepository->>AppDatabase: INSERT INTO dose_events
+        activate AppDatabase
+        AppDatabase-->>DoseEventRepository: Sucesso
+        deactivate AppDatabase
+        deactivate DoseEventRepository
+    else intervalValue > 0 (recorrente)
+        loop Calcula endDate, itera nextDoseTime até endDate
+            MedicationProvider->>MedicationProvider: _calculateNextDoseTime() aplica intervalo
+            MedicationProvider->>DoseEventRepository: addDoseEvent(evento em nextDoseTime)
+            activate DoseEventRepository
+            DoseEventRepository->>AppDatabase: INSERT INTO dose_events
+            activate AppDatabase
+            AppDatabase-->>DoseEventRepository: Sucesso
+            deactivate AppDatabase
+            deactivate DoseEventRepository
         end
     end
+
+    MedicationProvider-->>AddMedicationScreen: Sucesso (sem SnackBar)
+    deactivate MedicationProvider
+    AddMedicationScreen->>AddMedicationScreen: Navigator.pop(context) fecha modal
+    deactivate AddMedicationScreen
+    Note over HomeScreen: Stream watchAllPrescriptionsForUser detecta INSERT, Consumer reconstrói
 ```
 
-## UC06 - Marcar dose como tomada
+## 6.3. Sequência 3: Excluir Perfil com Autenticação
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuário
-    participant HS as HomeScreen
-    participant HC as HomeController
-    participant DED as DoseEventsDao
-    participant DB as AppDatabase
+    actor Usuário
+    participant ProfileManagementScreen
+    participant LocalAuthentication
+    participant UserProvider
+    participant ProfileRepository
+    participant AppDatabase
+
+    Usuário->>ProfileManagementScreen: Visualiza lista de perfis
+    activate ProfileManagementScreen
+    ProfileManagementScreen-->>Usuário: Exibe Cards com PopupMenuButton (enabled se >1 perfil)
+
+    Usuário->>ProfileManagementScreen: Toca "Excluir" em perfil
+    ProfileManagementScreen->>ProfileManagementScreen: _showConfirmDeleteDialog(userToDelete)
+    ProfileManagementScreen-->>Usuário: AlertDialog "Confirmar Exclusão" com aviso de perda de dados
+
+    Usuário->>ProfileManagementScreen: Toca "Excluir" (confirma)
+    ProfileManagementScreen->>ProfileManagementScreen: Navigator.pop(), chama _authenticateAndDelete()
+    ProfileManagementScreen->>LocalAuthentication: authenticate(localizedReason: "Por favor, autentique-se...")
+    activate LocalAuthentication
+    LocalAuthentication-->>Usuário: Dialog nativo de autenticação (biometria/PIN)
+
+    alt Autenticação bem-sucedida
+        Usuário->>LocalAuthentication: Biometria reconhecida ou PIN correto
+        LocalAuthentication-->>ProfileManagementScreen: didAuthenticate = true
+        deactivate LocalAuthentication
+        
+        ProfileManagementScreen->>UserProvider: deleteUser(userToDelete.id)
+        activate UserProvider
+        UserProvider->>ProfileRepository: deleteUser(id)
+        activate ProfileRepository
+        ProfileRepository->>AppDatabase: DELETE FROM users WHERE id=? via Drift
+        activate AppDatabase
+        Note right of AppDatabase: CASCADE remove user_settings,<br/>prescriptions, dose_events
+        AppDatabase-->>ProfileRepository: affected_rows
+        deactivate AppDatabase
+        ProfileRepository-->>UserProvider: affected_rows
+        deactivate ProfileRepository
+        
+        UserProvider->>UserProvider: Stream watchAllUsers detecta DELETE, atualiza _allUsers
+        UserProvider->>UserProvider: Se deletado era activeUser, seleciona users.first como novo activeUser
+        UserProvider->>UserProvider: notifyListeners() reconstrói observers
+        UserProvider-->>ProfileManagementScreen: Sucesso
+        deactivate UserProvider
+        ProfileManagementScreen-->>Usuário: SnackBar verde "Perfil excluído com sucesso"
+        
+    else Autenticação falhou
+        Usuário->>LocalAuthentication: Biometria não reconhecida ou PIN incorreto
+        LocalAuthentication-->>ProfileManagementScreen: didAuthenticate = false
+        deactivate LocalAuthentication
+        ProfileManagementScreen-->>Usuário: SnackBar laranja "Exclusão cancelada"
+        
+    else Erro de plataforma (NotEnrolled, NotAvailable, LockedOut)
+        LocalAuthentication-->>ProfileManagementScreen: PlatformException com e.code
+        deactivate LocalAuthentication
+        ProfileManagementScreen->>ProfileManagementScreen: Mapeia e.code para mensagem legível
+        ProfileManagementScreen-->>Usuário: SnackBar vermelha com erro específico
+    end
+    deactivate ProfileManagementScreen
     
-    U->>HS: Visualiza medicamento com dose pendente
-    U->>HS: Toca "Marcar como tomada"
-    HS->>HC: MarkDoseAsTaken(prescriptionId)
-    HC->>DED: Busca próximo evento pendente
-    DED->>DB: SELECT * FROM dose_events WHERE prescription_id = ? AND status = 0 ORDER BY scheduled_time ASC LIMIT 1
-    DB-->>DED: DoseEvent
-    DED-->>HC: DoseEvent
-    HC->>DED: updateDoseEventStatus(id, DoseStatus.tomada, DateTime.now())
-    DED->>DB: UPDATE dose_events SET status = 1, taken_time = ?, updated_at = ? WHERE id = ?
-    DB-->>DED: affected_rows
-    DED-->>HC: success
-    HC->>HC: Atualiza estado do medicamento
-    HC-->>HS: Estado atualizado
-    HS->>HS: Atualiza interface visual
-    HS-->>U: Dose marcada como tomada
+    Note over MedicationProvider: Observa UserProvider, detecta mudança de activeUser
+    Note over MedicationProvider: _loadDataForActiveUser() recarrega medicamentos do novo perfil
 ```
 
-## UC07 - Marcar dose como pulada
+## 6.4. Sequência 4: Marcar Dose como Tomada
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuário
-    participant HS as HomeScreen
-    participant HC as HomeController
-    participant DED as DoseEventsDao
-    participant DB as AppDatabase
+    actor Usuário
+    participant HomeScreen
+    participant DoseEventCard
+    participant MedicationProvider
+    participant DoseEventRepository
+    participant PrescriptionRepository
+    participant UserSettingsRepository
+    participant AppDatabase
+
+    Usuário->>HomeScreen: Visualiza dose pendente na lista (badge cinza, ícone radio_button_unchecked)
+    HomeScreen-->>Usuário: Exibe DoseEventCard com status pendente
+
+    Usuário->>DoseEventCard: Toca ícone de status (IconButton)
+    activate DoseEventCard
+    DoseEventCard->>DoseEventCard: onToggleStatus callback
     
-    U->>HS: Visualiza medicamento com dose pendente
-    U->>HS: Toca "Marcar como pulada"
-    HS->>HS: Exibe diálogo opcional para motivo
-    U->>HS: Confirma ação
-    HS->>HC: MarkDoseAsSkipped(prescriptionId)
-    HC->>DED: Busca próximo evento pendente
-    DED->>DB: SELECT * FROM dose_events WHERE prescription_id = ? AND status = 0 ORDER BY scheduled_time ASC LIMIT 1
-    DB-->>DED: DoseEvent
-    DED-->>HC: DoseEvent
-    HC->>DED: updateDoseEventStatus(id, DoseStatus.pulada, null)
-    DED->>DB: UPDATE dose_events SET status = 2, updated_at = ? WHERE id = ?
-    DB-->>DED: affected_rows
-    DED-->>HC: success
-    HC->>HC: Atualiza estado do medicamento
-    HC-->>HS: Estado atualizado
-    HS->>HS: Atualiza interface visual
-    HS-->>U: Dose marcada como pulada
+    alt Dose já tomada (isTaken=true)
+        DoseEventCard->>MedicationProvider: toggleDoseStatus(doseData) - desmarcar
+        Note right of MedicationProvider: Reverte para pendente,<br/>incrementa estoque
+    else Dose pendente (isTaken=false)
+        DoseEventCard->>DoseEventCard: Verifica if (stock == 0)
+        
+        alt Estoque zerado
+            DoseEventCard->>HomeScreen: _showOutOfStockDialog()
+            HomeScreen-->>Usuário: AlertDialog "Estoque Esgotado" com opções
+        else Estoque disponível (stock > 0 ou -1)
+            DoseEventCard->>MedicationProvider: toggleDoseStatus(doseData) - marcar como tomada
+            activate MedicationProvider
+            MedicationProvider->>MedicationProvider: newStatus = DoseStatus.tomada, takenTime = DateTime.now()
+            MedicationProvider->>DoseEventRepository: updateDoseEventStatus(doseId, tomada, takenTime)
+            activate DoseEventRepository
+            DoseEventRepository->>AppDatabase: UPDATE dose_events SET status=1, taken_time=?, updated_at=CURRENT_TIMESTAMP WHERE id=?
+            activate AppDatabase
+            AppDatabase-->>DoseEventRepository: affected_rows = 1
+            deactivate AppDatabase
+            DoseEventRepository-->>MedicationProvider: Sucesso
+            deactivate DoseEventRepository
+
+            alt Estoque controlado (stock != -1)
+                MedicationProvider->>MedicationProvider: doseQuantity = parse(doseDescription) ?? 1, newStock = stock - doseQuantity
+                MedicationProvider->>PrescriptionRepository: updateStock(prescriptionId, newStock)
+                activate PrescriptionRepository
+                PrescriptionRepository->>AppDatabase: UPDATE prescriptions SET stock=?, updated_at=CURRENT_TIMESTAMP WHERE id=?
+                activate AppDatabase
+                AppDatabase-->>PrescriptionRepository: Sucesso
+                deactivate AppDatabase
+                deactivate PrescriptionRepository
+            end
+
+            MedicationProvider->>MedicationProvider: Verifica condições de alerta de estoque baixo
+            
+            alt Dose única OU estoque não controlado
+                MedicationProvider-->>DoseEventCard: return false (sem alerta)
+            else Tratamento não contínuo E estoque suficiente para doses restantes
+                MedicationProvider->>DoseEventRepository: countFutureDoseEvents(prescriptionId)
+                activate DoseEventRepository
+                DoseEventRepository->>AppDatabase: SELECT COUNT(*) WHERE prescription_id=? AND scheduled_time >= now
+                activate AppDatabase
+                AppDatabase-->>DoseEventRepository: remainingDoses
+                deactivate AppDatabase
+                deactivate DoseEventRepository
+                MedicationProvider->>MedicationProvider: if (newStock >= remainingDoses) return false
+            else Estoque <= threshold
+                MedicationProvider->>UserSettingsRepository: getSettingsForUser(activeUserId)
+                activate UserSettingsRepository
+                UserSettingsRepository->>AppDatabase: SELECT * FROM user_settings WHERE user_id=?
+                activate AppDatabase
+                AppDatabase-->>UserSettingsRepository: Settings (refillReminder)
+                deactivate AppDatabase
+                deactivate UserSettingsRepository
+                MedicationProvider->>MedicationProvider: if (newStock <= refillReminder) return true
+                MedicationProvider-->>DoseEventCard: return true (ALERTA ACIONADO)
+            end
+            deactivate MedicationProvider
+
+            alt shouldShowWarning = true
+                DoseEventCard->>DoseEventCard: Future.delayed(100ms) aguarda Consumer rebuild
+                DoseEventCard->>HomeScreen: _showLowStockDialog(updatedPrescription)
+                HomeScreen-->>Usuário: AlertDialog laranja "Estoque Baixo" com opções
+            end
+        end
+    end
+    deactivate DoseEventCard
+
+    Note over HomeScreen: Streams detectam UPDATEs, MedicationProvider atualiza listas
+    Note over HomeScreen: Consumer reconstrói, DoseEventCard renderiza com opacidade 0.6, lineThrough, ícone verde
 ```
+
+## 6.5. Sequência 5: Configurar Tema do Aplicativo
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant ConfigurationScreen
+    participant UserSettingsProvider
+    participant SettingsRepository
+    participant AppDatabase
+    participant MyApp
+
+    Usuário->>ConfigurationScreen: Toca ícone "Configurações" na BottomAppBar
+    activate ConfigurationScreen
+    ConfigurationScreen->>UserSettingsProvider: Observa via context.watch
+    activate UserSettingsProvider
+    UserSettingsProvider->>SettingsRepository: watchSettingsForUser(activeUserId) Stream
+    activate SettingsRepository
+    SettingsRepository->>AppDatabase: SELECT * FROM user_settings WHERE user_id=? via Drift Stream
+    activate AppDatabase
+    AppDatabase-->>SettingsRepository: Settings (theme_mode) via Stream
+    deactivate AppDatabase
+    SettingsRepository-->>UserSettingsProvider: Stream emite currentSettings
+    deactivate SettingsRepository
+    UserSettingsProvider-->>ConfigurationScreen: settings disponíveis
+    deactivate UserSettingsProvider
+
+    ConfigurationScreen->>ConfigurationScreen: _getCurrentThemeName(settings.themeMode) mapeia 0/1/2 para nome
+    ConfigurationScreen-->>Usuário: Exibe ListTile "Tema" com subtitle mostrando tema atual
+
+    Usuário->>ConfigurationScreen: Toca ListTile "Tema"
+    ConfigurationScreen->>ConfigurationScreen: _showThemeSelectionDialog()
+    ConfigurationScreen-->>Usuário: SimpleDialog com 3 opções (Sistema/Claro/Escuro)
+
+    Usuário->>ConfigurationScreen: Seleciona novo tema (ex: "Escuro" = value 2)
+    ConfigurationScreen->>UserSettingsProvider: updateSettings(UserSettingsCompanion(themeMode: Value(2)))
+    activate UserSettingsProvider
+    UserSettingsProvider->>UserSettingsProvider: Atualiza _settings em memória: _settings = _settings?.copyWith(themeMode: 2)
+    UserSettingsProvider->>UserSettingsProvider: notifyListeners() dispara rebuild de todos observers
+    UserSettingsProvider->>SettingsRepository: updateSettingsForUser(companion.copyWith(userId: Value(activeUserId)))
+    activate SettingsRepository
+    SettingsRepository->>AppDatabase: INSERT OR REPLACE INTO user_settings (...) via insertOnConflictUpdate
+    activate AppDatabase
+    AppDatabase-->>SettingsRepository: Sucesso
+    deactivate AppDatabase
+    SettingsRepository-->>UserSettingsProvider: Persistido
+    deactivate SettingsRepository
+    deactivate UserSettingsProvider
+
+    Note over MyApp: context.watch<UserSettingsProvider>() detecta notifyListeners
+    MyApp->>MyApp: Build reconstrói, recalcula currentThemeMode via switch
+    
+    alt themeValue == 1
+        MyApp->>MyApp: currentThemeMode = ThemeMode.light
+    else themeValue == 2
