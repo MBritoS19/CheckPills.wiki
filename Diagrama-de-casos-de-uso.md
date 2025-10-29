@@ -1,10 +1,3 @@
-# Documentação do Sistema - CheckPills
-
-## Projeto e Desenvolvimento de Sistemas II
-**Curso:** Tecnologia em Análise e Desenvolvimento de Sistemas
-
----
-
 # 1. Diagrama de Casos de Uso
 
 Os casos de uso descrevem o comportamento básico do sistema no contexto de gerenciamento de medicamentos por múltiplos perfis de usuários.
@@ -13,7 +6,7 @@ Os casos de uso descrevem o comportamento básico do sistema no contexto de gere
 graph LR
     U((Usuário))
     
-    subgraph Sistema["Sistema de Gerenciamento de Medicamentos"]
+    subgraph Sistema["CheckPills"]
         UC1[Gerenciar medicamentos]
         UC2[Gerenciar perfis]
         UC3[Gerenciar doses]
