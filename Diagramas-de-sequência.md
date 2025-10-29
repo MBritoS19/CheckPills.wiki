@@ -185,6 +185,8 @@ sequenceDiagram
 
     Usuário->>LoginScreen: Preenche email e senha
     Usuário->>LoginScreen: Toca "Entrar"
+
+    %% Ativação do AuthController antes do alt
     LoginScreen->>AuthController: login(email, senha)
     activate AuthController
 
@@ -197,23 +199,8 @@ sequenceDiagram
     UserRepository-->>AuthController: usuário
     deactivate UserRepository
 
-    alt Usuário encontrado e senha correta
-        AuthController->>UserProvider: setActiveUser(user)
-        activate UserProvider
-        UserProvider->>UserProvider: notifyListeners()
-        UserProvider-->>AuthController: Atualizado
-        deactivate UserProvider
+    alt Usuário encontrado e
 
-        AuthController-->>LoginScreen: login sucesso
-        deactivate AuthController
-        LoginScreen->>LoginScreen: Navigator.pushAndRemoveUntil(HomeScreen)
-        deactivate LoginScreen
-        Usuário->>Usuário: Chega na HomeScreen
-    else Usuário não encontrado ou senha incorreta
-        AuthController-->>LoginScreen: login falhou
-        deactivate AuthController
-        LoginScreen-->>Usuário: Mostra SnackBar vermelho "Email ou senha incorretos"
-    end
 ```
 
 ---
