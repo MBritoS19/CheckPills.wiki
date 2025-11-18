@@ -1,91 +1,182 @@
 # 1. Diagrama de Casos de Uso
 
-Os casos de uso descrevem o comportamento básico do sistema no contexto de gerenciamento de medicamentos por múltiplos perfis de usuários.
+Os casos de uso descrevem as interações do usuário com o sistema CheckPills para gerenciamento de medicamentos por múltiplos perfis.
 
 ```mermaid
-graph LR
-    U((Usuário))
+graph TB
+    Usuario((Usuário))
     
-    subgraph Sistema["CheckPills"]
-        UC1[Gerenciar medicamentos]
-        UC2[Gerenciar perfis]
-        UC3[Gerenciar doses]
-        UC4[Configurar aplicativo]
-        UC5[Visualizar onboarding]
+    subgraph CheckPills["Sistema CheckPills"]
+        UC01[UC01: Cadastrar Medicamento]
+        UC02[UC02: Editar Medicamento]
+        UC03[UC03: Excluir Medicamento]
+        UC04[UC04: Visualizar Lista de Medicamentos]
+        UC05[UC05: Compartilhar Informações de Medicamento]
+        
+        UC06[UC06: Criar Perfil]
+        UC07[UC07: Editar Perfil]
+        UC08[UC08: Excluir Perfil]
+        UC09[UC09: Trocar Perfil Ativo]
+        
+        UC10[UC10: Marcar Dose como Tomada]
+        UC11[UC11: Marcar Dose como Pulada]
+        UC12[UC12: Reagendar Dose]
+        
+        UC13[UC13: Configurar Tema]
+        UC14[UC14: Configurar Lembretes de Estoque]
+        UC15[UC15: Visualizar Onboarding]
+        
+        UC16[UC16: Visualizar Relatório de Histórico]
+        UC17[UC17: Criar Backup]
+        UC18[UC18: Restaurar Backup]
+        UC19[UC19: Reinicializar Aplicativo]
     end
     
-    U --> UC1
-    U --> UC2
-    U --> UC3
-    U --> UC4
-    U --> UC5
+    Usuario --> UC01
+    Usuario --> UC02
+    Usuario --> UC03
+    Usuario --> UC04
+    Usuario --> UC05
+    
+    Usuario --> UC06
+    Usuario --> UC07
+    Usuario --> UC08
+    Usuario --> UC09
+    
+    Usuario --> UC10
+    Usuario --> UC11
+    Usuario --> UC12
+    
+    Usuario --> UC13
+    Usuario --> UC14
+    Usuario --> UC15
+    
+    Usuario --> UC16
+    Usuario --> UC17
+    Usuario --> UC18
+    Usuario --> UC19
+    
+    UC02 -.->|extends| UC01
+    UC03 -.->|requires| UC04
+    UC05 -.->|requires| UC04
+    UC08 -.->|requires| UC09
+    UC10 -.->|requires| UC04
+    UC11 -.->|requires| UC04
+    UC12 -.->|extends| UC11
 ```
 
 ## 1.1. Atores
 
 ### Usuário
 
-Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode ser um paciente que gerencia seus próprios medicamentos, um cuidador responsável por administrar medicamentos de outras pessoas (familiares, pacientes sob cuidado), ou um profissional de saúde que acompanha tratamentos. O usuário possui acesso irrestrito a todas as funcionalidades do sistema, incluindo criação de múltiplos perfis, cadastro de medicamentos, registro de doses administradas, configuração de notificações e personalização da interface. Não existem níveis de permissão ou restrições de acesso dentro do aplicativo.
+Pessoa que utiliza o aplicativo móvel para gerenciar medicamentos. Pode representar:
+- **Paciente individual**: Gerencia seus próprios medicamentos
+- **Cuidador familiar**: Administra medicamentos de familiares (crianças, idosos, dependentes)
+- **Profissional de saúde**: Acompanha tratamentos de pacientes sob seus cuidados
 
-## 1.2. Descrição dos Casos de Uso
+O usuário possui acesso completo a todas as funcionalidades do sistema sem restrições de permissão. Pode criar múltiplos perfis para organizar medicamentos de diferentes pessoas.
 
-### 1.2.1. UC01 - Gerenciar Medicamentos
+## 1.2. Casos de Uso Principais
 
-| Campo | Descrição |
-|-------|-----------|
-| **Objetivo** | Permitir ao usuário cadastrar, visualizar, editar, excluir e compartilhar informações de medicamentos associados a perfis específicos. |
-| **Descrição** | Este caso de uso engloba todas as operações relacionadas ao gerenciamento do ciclo de vida dos medicamentos no sistema. O usuário pode adicionar novos medicamentos informando dados como nome, tipo, dosagem, horários de administração, duração do tratamento e configurações de notificação, sempre associando a um perfil específico. Pode visualizar a lista completa de medicamentos organizados por perfil, editar informações de medicamentos existentes (incluindo alteração do perfil associado), excluir medicamentos que não são mais necessários e gerar textos formatados para compartilhamento via aplicativos de mensagem. |
-| **Atores** | Usuário |
-| **Pré-condição** | O aplicativo está instalado e iniciado. Para cadastrar medicamentos, deve existir ao menos um perfil no sistema (criado automaticamente no primeiro acesso se necessário). |
-| **Pós-condição** | Medicamentos são criados, atualizados, removidos ou compartilhados conforme solicitado, com todas as informações persistidas no banco de dados SQLite local e refletidas imediatamente na interface. |
-| **Fluxo principal** | 1. Usuário acessa a tela inicial do aplicativo<br>2. Sistema exibe lista de medicamentos do perfil ativo<br>3. Usuário seleciona ação desejada (adicionar, editar, excluir, compartilhar)<br>4. Sistema executa operação e atualiza interface |
-| **Fluxos alternativos** | - Se não houver perfis cadastrados, sistema cria perfil padrão "Perfil Principal" automaticamente<br>- Se não houver medicamentos cadastrados, sistema exibe estado vazio com sugestão de adicionar primeiro medicamento |
+### 1.2.1. Grupo: Gerenciamento de Medicamentos
 
-### 1.2.2. UC02 - Gerenciar Perfis
+**UC01 - Cadastrar Medicamento**
+- Adicionar novo medicamento ao perfil ativo
+- Informar nome, tipo, dosagem, horários, duração
+- Configurar notificações individuais
 
-| Campo | Descrição |
-|-------|-----------|
-| **Objetivo** | Permitir ao usuário criar, visualizar, editar e excluir perfis de pessoas para organizar medicamentos de forma separada. |
-| **Descrição** | Este caso de uso permite a gestão completa de perfis no sistema. O usuário pode criar novos perfis informando nome obrigatório (1-30 caracteres), visualizar lista de todos os perfis com indicação do perfil ativo, editar nomes de perfis existentes e excluir perfis que não são mais necessários. A exclusão de perfil requer autenticação biométrica (Touch ID, Face ID, impressão digital) ou PIN do dispositivo como medida de segurança, e remove automaticamente todos os medicamentos associados ao perfil através de CASCADE DELETE. O sistema cria automaticamente um "Perfil Principal" no primeiro acesso caso não existam perfis. |
-| **Atores** | Usuário |
-| **Pré-condição** | O aplicativo está instalado e iniciado com acesso ao sistema de autenticação local do dispositivo (biometria ou PIN configurados). |
-| **Pós-condição** | Perfis são criados, atualizados ou removidos conforme solicitado. No caso de exclusão, todos os medicamentos associados são removidos permanentemente do banco de dados. Sempre deve existir ao menos um perfil no sistema. |
-| **Fluxo principal** | 1. Usuário acessa tela de gerenciamento de perfis através do menu de configurações<br>2. Sistema exibe lista de perfis existentes com indicação visual do perfil ativo<br>3. Usuário seleciona ação (criar, renomear, excluir)<br>4. Sistema executa operação solicitada<br>5. Se exclusão e existir mais de um perfil, sistema solicita autenticação local<br>6. Após autenticação bem-sucedida, sistema remove perfil e medicamentos associados via CASCADE |
-| **Fluxos alternativos** | - Se autenticação falhar na exclusão, operação é cancelada e perfil mantido<br>- Se for o último perfil, exclusão é bloqueada pela interface (botão desabilitado)<br>- Se não houver perfis no primeiro acesso, sistema cria "Perfil Principal" automaticamente no onboarding<br>- Se dispositivo não possui biometria configurada, erro específico é exibido |
+**UC02 - Editar Medicamento** (extends UC01)
+- Modificar informações de medicamento existente
+- Utiliza mesma interface do cadastro
 
-### 1.2.3. UC03 - Gerenciar Doses
+**UC03 - Excluir Medicamento** (requires UC04)
+- Remover medicamento permanentemente
+- Exige confirmação do usuário
 
-| Campo | Descrição |
-|-------|-----------|
-| **Objetivo** | Permitir ao usuário registrar administração de doses como tomadas, puladas ou reagendar doses para controle de adesão ao tratamento. |
-| **Descrição** | Este caso de uso permite o registro de eventos de doses de medicamentos. O usuário pode marcar doses pendentes como tomadas (registrando o horário real de administração), como puladas (quando decide intencionalmente não tomar), desfazer o status de doses já marcadas, ou reagendar doses únicas. O sistema identifica automaticamente o perfil associado a cada medicamento, não sendo necessário seleção prévia. Doses atrasadas são destacadas visualmente. O sistema gerencia automaticamente o estoque quando disponível. |
-| **Atores** | Usuário |
-| **Pré-condição** | Deve existir ao menos um medicamento cadastrado com doses agendadas (status 'pendente', 'tomada' ou 'pulada' na tabela dose_events). |
-| **Pós-condição** | O evento de dose é atualizado no banco de dados com novo status e timestamp apropriado. Se marcada como tomada, estoque é decrementado (se controlado). Interface é atualizada para refletir o novo estado do medicamento. Alertas de estoque baixo são exibidos quando aplicável. |
-| **Fluxo principal** | 1. Sistema identifica medicamentos com doses agendadas para o dia selecionado<br>2. Usuário visualiza lista ordenada (doses atrasadas primeiro, depois pendentes, depois completas)<br>3. Para dose pendente, usuário toca no ícone de status ou no card<br>4. Sistema atualiza status da dose no banco de dados<br>5. Se marcada como tomada, sistema decrementa estoque (se controlado)<br>6. Sistema verifica limiar de reposição e exibe alerta se necessário<br>7. Interface é atualizada mostrando novo status |
-| **Fluxos alternativos** | - Ao marcar como pulada, sistema pode solicitar motivo opcional<br>- Se dose única for pulada, sistema oferece reagendamento ou marcação como "não tomada"<br>- Para doses recorrentes puladas, sistema adiciona dose extra no final do tratamento<br>- Usuário pode desfazer status de doses tomadas ou puladas<br>- Se estoque zerado, sistema bloqueia marcação como tomada e oferece adicionar estoque<br>- Se estoque baixo após marcar como tomada, sistema exibe alerta configurável |
+**UC04 - Visualizar Lista de Medicamentos**
+- Exibir medicamentos do perfil ativo
+- Ordenar doses por prioridade (atrasadas, pendentes, tomadas)
 
-### 1.2.4. UC04 - Configurar Aplicativo
+**UC05 - Compartilhar Informações de Medicamento** (requires UC04)
+- Gerar texto formatado com detalhes do medicamento
+- Copiar para área de transferência ou compartilhar via apps
 
-| Campo | Descrição |
-|-------|-----------|
-| **Objetivo** | Permitir ao usuário personalizar configurações do aplicativo incluindo tema visual, preferências de notificação e lembretes de estoque. |
-| **Descrição** | Este caso de uso permite personalização da experiência do usuário. O usuário pode escolher entre três modos de tema (baseado no sistema operacional com valor 0, claro com valor 1 ou escuro com valor 2), editar nome do perfil ativo, acessar gerenciamento completo de perfis, e configurar limiar de lembrete de reposição de estoque (quando o sistema deve alertar sobre estoque baixo). Ao cadastrar ou editar medicamentos, pode configurar individualmente se e como deseja ser notificado sobre cada dose através de campos específicos (enableNotifications, notifyMinutesBefore, notifyOnTime, notifyAfterMinutes). Todas as configurações são persistidas na tabela user_settings e aplicadas imediatamente. |
-| **Atores** | Usuário |
-| **Pré-condição** | O aplicativo está instalado e o usuário tem acesso à tela de configurações. Existe ao menos um perfil cadastrado. |
-| **Pós-condição** | Configurações são salvas no banco de dados (tabela user_settings associada ao perfil ativo) e aplicadas imediatamente na interface. Tema visual é alterado sem necessidade de reiniciar aplicativo através do provider reativo. |
-| **Fluxo principal** | 1. Usuário toca em "Configurações" na barra de navegação inferior<br>2. Sistema carrega configurações do perfil ativo da tabela user_settings<br>3. Sistema renderiza seções: Perfil (nome, gerenciar perfis), Aparência (tema), Lembretes (estoque)<br>4. Usuário altera configuração desejada<br>5. Sistema valida e salva alteração na tabela user_settings<br>6. Alteração é aplicada imediatamente via UserSettingsProvider<br>7. Para tema, ThemeProvider é notificado e MaterialApp reconstrói |
-| **Fluxos alternativos** | - Para configurações de notificação por medicamento, fluxo ocorre durante cadastro/edição no AddMedicationScreen<br>- Se falha ao salvar, sistema mantém configuração anterior e exibe SnackBar de erro<br>- Ao editar nome do perfil, validação de 1-30 caracteres é aplicada<br>- Se tema for 'system' (valor 0), app muda automaticamente quando usuário altera nas configurações do dispositivo |
+### 1.2.2. Grupo: Gerenciamento de Perfis
 
-### 1.2.5. UC05 - Visualizar Onboarding
+**UC06 - Criar Perfil**
+- Adicionar novo perfil com nome único
+- Sistema cria configurações padrão automaticamente
 
-| Campo | Descrição |
-|-------|-----------|
-| **Objetivo** | Apresentar ao novo usuário as funcionalidades principais do aplicativo na primeira utilização e realizar configuração inicial obrigatória. |
-| **Descrição** | Este caso de uso é executado automaticamente na primeira inicialização do aplicativo no dispositivo. Apresenta sequência de 4 telas: 3 telas explicativas sobre funcionalidades (boas-vindas, cadastro de medicamentos, lembretes) e 1 tela de cadastro obrigatório do nome do primeiro perfil. O usuário pode navegar entre as telas explicativas ou pular para a tela final, mas não pode pular o cadastro do nome. Após conclusão, flag 'onboarding_concluido' é marcada como true no SharedPreferences, o perfil "Perfil Principal" padrão é removido (se existir), o novo perfil com nome fornecido é criado na tabela users com configurações padrão na tabela user_settings, e o usuário é direcionado para a HomeScreen. O tutorial interativo da HomeScreen é exibido logo após através do ShowcaseView. |
-| **Atores** | Usuário |
-| **Pré-condição** | É a primeira inicialização do aplicativo no dispositivo (flag 'onboarding_concluido' = false no SharedPreferences). Banco SQLite criado e inicializado. |
-| **Pós-condição** | Flag 'onboarding_concluido' marcada como true no SharedPreferences. Perfil "Perfil Principal" removido se existia. Pelo menos um perfil criado na tabela users com nome fornecido pelo usuário. Registro correspondente criado na tabela user_settings com valores padrão (themeMode=0, refillReminder=5). Usuário direcionado para HomeScreen onde tutorial interativo será exibido. |
-| **Fluxo principal** | 1. Aplicativo iniciado pela primeira vez<br>2. AppInitializer verifica flag 'onboarding_concluido' no SharedPreferences<br>3. Se false, sistema exibe OnboardingScreen com PageView de 4 páginas<br>4. Página 1: Boas-vindas com ícone e título "Bem-vindo ao CheckPills!"<br>5. Página 2: Explicação sobre cadastro de medicamentos<br>6. Página 3: Explicação sobre lembretes/notificações<br>7. Página 4: Formulário obrigatório para nome do primeiro perfil (validação 1-30 caracteres)<br>8. Usuário preenche nome e confirma<br>9. Sistema remove "Perfil Principal" se existir<br>10. Sistema cria novo perfil com addUser(nome)<br>11. Sistema marca 'onboarding_concluido' = true<br>12. Sistema chama callback onFinish() que atualiza AppInitializer<br>13. AppInitializer navega para MainScreen/HomeScreen<br>14. Tutorial interativo (ShowcaseView) inicia automaticamente |
-| **Fluxos alternativos** | - Usuário pode navegar entre páginas 1-3 com botões voltar/avançar ou pular direto para página 4<br>- Não pode pular página 4 (cadastro de nome)<br>- Se usuário fechar app durante onboarding (antes de salvar flag), processo reinicia na próxima abertura<br>- Botão "Voltar" desabilitado na página 1<br>- Botão "Avançar" desabilitado na página 4 até nome válido ser inserido<br>- Se falha ao criar perfil, usuário permanece em OnboardingScreen impedido de continuar com mensagem de erro |
+**UC07 - Editar Perfil**
+- Alterar nome de perfil existente
+- Validação de comprimento (1-30 caracteres)
 
+**UC08 - Excluir Perfil** (requires UC09)
+- Remover perfil e medicamentos associados
+- Requer autenticação biométrica ou PIN
+- Bloqueia exclusão do último perfil
+
+**UC09 - Trocar Perfil Ativo**
+- Selecionar perfil para visualização
+- Recarrega medicamentos e doses
+
+### 1.2.3. Grupo: Gerenciamento de Doses
+
+**UC10 - Marcar Dose como Tomada** (requires UC04)
+- Registrar administração de dose
+- Atualiza estoque automaticamente
+- Exibe alertas de estoque baixo quando aplicável
+
+**UC11 - Marcar Dose como Pulada** (requires UC04)
+- Registrar dose não administrada intencionalmente
+- Para doses recorrentes: adiciona dose extra no final
+- Para doses únicas: oferece reagendamento
+
+**UC12 - Reagendar Dose** (extends UC11)
+- Alterar horário de dose única
+- Disponível durante marcação como pulada
+
+### 1.2.4. Grupo: Configurações
+
+**UC13 - Configurar Tema**
+- Escolher modo de tema (sistema/claro/escuro)
+- Aplicação imediata sem reiniciar
+
+**UC14 - Configurar Lembretes de Estoque**
+- Definir limiar para alerta de reposição
+- Valores entre 1 e 30 doses
+
+**UC15 - Visualizar Onboarding**
+- Apresentar tutorial na primeira utilização
+- Cadastrar primeiro perfil obrigatoriamente
+
+### 1.2.5. Grupo: Manutenção e Relatórios (Incremento 4)
+
+**UC16 - Visualizar Relatório de Histórico**
+- Exibir histórico completo de doses passadas
+- Filtrar por perfil e período
+- Mostrar estatísticas de adesão
+
+**UC17 - Criar Backup**
+- Exportar todos os dados para arquivo JSON
+- Salvar localmente ou compartilhar
+
+**UC18 - Restaurar Backup**
+- Importar dados de arquivo JSON
+- Substituir todos os dados atuais
+
+**UC19 - Reinicializar Aplicativo**
+- Limpar todos os dados e configurações
+- Voltar ao estado inicial (onboarding)
+
+## 1.3. Relacionamentos Entre Casos de Uso
+
+**<<extends>>**: Caso de uso opcional que estende funcionalidade base
+- UC02 (Editar) estende UC01 (Cadastrar) - mesma interface, dados pré-preenchidos
+- UC12 (Reagendar) estende UC11 (Pular) - funcionalidade adicional para doses únicas
+
+**<<requires>>**: Caso de uso que depende de outro para funcionar
+- UC03 (Excluir) requer UC04 (Visualizar) - medicamento deve estar visível
+- UC05 (Compartilhar) requer UC04 (Visualizar) - medicamento deve estar selecionado
+- UC08 (Excluir Perfil) requer UC09 (Trocar) - não pode excluir perfil ativo
+- UC10/UC11 (Marcar Doses) requer UC04 (Visualizar) - dose deve estar listada
