@@ -3,59 +3,81 @@
 Os casos de uso descrevem as interações do usuário com o sistema CheckPills para gerenciamento de medicamentos por múltiplos perfis.
 
 ```mermaid
-graph TB
+flowchart TB
+    %% Estilo geral
+    classDef titulo fill=#1e1e1e,stroke=#fff,stroke-width=1px,color=#fff,font-size=16px,font-weight=bold;
+    classDef caso fill=#2b2b2b,stroke=#6a6a6a,stroke-width=1px,color=#fff,rx=6,ry=6;
+
     Usuario((Usuário))
+    class Usuario titulo;
+
+    %% --- Módulos ---
     
-    subgraph CheckPills["Sistema CheckPills"]
+    subgraph Medicamentos[Gerenciamento de Medicamentos]
+        direction TB
         UC01[UC01: Cadastrar Medicamento]
         UC02[UC02: Editar Medicamento]
         UC03[UC03: Excluir Medicamento]
         UC04[UC04: Visualizar Lista de Medicamentos]
-        UC05[UC05: Compartilhar Informações de Medicamento]
-        
+        UC05[UC05: Compartilhar Informações]
+    end
+
+    subgraph Perfis[Gerenciamento de Perfis]
+        direction TB
         UC06[UC06: Criar Perfil]
         UC07[UC07: Editar Perfil]
         UC08[UC08: Excluir Perfil]
         UC09[UC09: Trocar Perfil Ativo]
-        
-        UC10[UC10: Marcar Dose como Tomada]
-        UC11[UC11: Marcar Dose como Pulada]
+    end
+
+    subgraph Doses[Acompanhamento de Doses]
+        direction TB
+        UC10[UC10: Marcar Dose Tomada]
+        UC11[UC11: Marcar Dose Pulada]
         UC12[UC12: Reagendar Dose]
-        
+    end
+
+    subgraph Config[Configurações e Personalização]
+        direction TB
         UC13[UC13: Configurar Tema]
         UC14[UC14: Configurar Lembretes de Estoque]
         UC15[UC15: Visualizar Onboarding]
-        
-        UC16[UC16: Visualizar Relatório de Histórico]
+    end
+
+    subgraph Sistema[Funções do Sistema]
+        direction TB
+        UC16[UC16: Relatório de Histórico]
         UC17[UC17: Criar Backup]
         UC18[UC18: Restaurar Backup]
         UC19[UC19: Reinicializar Aplicativo]
     end
-    
+
+    %% Ligações
     Usuario --> UC01
     Usuario --> UC02
     Usuario --> UC03
     Usuario --> UC04
     Usuario --> UC05
-    
+
     Usuario --> UC06
     Usuario --> UC07
     Usuario --> UC08
     Usuario --> UC09
-    
+
     Usuario --> UC10
     Usuario --> UC11
     Usuario --> UC12
-    
+
     Usuario --> UC13
     Usuario --> UC14
     Usuario --> UC15
-    
+
     Usuario --> UC16
     Usuario --> UC17
     Usuario --> UC18
     Usuario --> UC19
-    
+
+    %% Relações
     UC02 -.->|extends| UC01
     UC03 -.->|requires| UC04
     UC05 -.->|requires| UC04
@@ -63,6 +85,13 @@ graph TB
     UC10 -.->|requires| UC04
     UC11 -.->|requires| UC04
     UC12 -.->|extends| UC11
+
+    %% Classes
+    class UC01,UC02,UC03,UC04,UC05 caso;
+    class UC06,UC07,UC08,UC09 caso;
+    class UC10,UC11,UC12 caso;
+    class UC13,UC14,UC15 caso;
+    class UC16,UC17,UC18,UC19 caso;
 ```
 
 ## 1.1. Atores
