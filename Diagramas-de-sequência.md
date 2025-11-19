@@ -530,6 +530,412 @@ sequenceDiagram
     deactivate HomeScreen
 ```
 
+## 6.8. Sequência: Visualizar Relatório de Histórico
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant ConfigScreen as Tela de Configurações
+    participant ReportsScreen as Tela de Relatórios
+    participant ReportsProvider as Provedor de Relatórios
+    participant DoseEventRepo as Repositório de Doses
+    participant Database as Banco de Dados
+
+    Usuário->>ConfigScreen: Toca "Relatórios e Estatísticas"
+    activate ConfigScreen
+    ConfigScreen->>ReportsScreen: Navega para tela de relatórios
+    deactivate ConfigScreen
+    
+    activate ReportsScreen
+    ReportsScreen->>ReportsScreen: Exibe indicador de carregamento
+    ReportsScreen->>ReportsProvider: Inicializa e carrega dados
+    activate ReportsProvider
+    
+    ReportsProvider->>DoseEventRepo: Consultar doses passadas
+    activate DoseEventRepo
+    Note over DoseEventRepo: Filtra por userId e data < hoje<br/>Ordena por data decrescente
+    DoseEventRepo->>Database: SELECT com JOIN em prescriptions
+    activate Database
+    Database-->>DoseEventRepo: Lista de doses com detalhes
+    deactivate Database
+    DoseEventRepo-->>ReportsProvider: Lista de DoseEventWithPrescription
+    deactivate DoseEventRepo
+    
+    ReportsProvider->>ReportsProvider: Calcula estatísticas
+    Note over ReportsProvider: Total de doses<br/>Doses tomadas (status=1)<br/>Percentual de adesão<br/>Tempo médio de atraso
+    
+    ReportsProvider-->>ReportsScreen: Dados processados
+    deactivate ReportsProvider
+    
+    ReportsScreen->>ReportsScreen: Renderiza cabeçalho com estatísticas
+    ReportsScreen->>ReportsScreen: Renderiza lista de doses agrupadas
+    ReportsScreen-->>Usuário: Exibe relatório completo
+    
+    loop Para cada dose na lista
+        Usuário->>ReportsScreen: Rola lista verticalmente
+        ReportsScreen->>ReportsScreen: Carrega próximo lote (paginação)
+        
+        opt Usuário expande dose
+            Usuário->>ReportsScreen: Toca card de dose
+            ReportsScreen->>ReportsScreen: Anima expansão do card
+            ReportsScreen-->>Usuário: Mostra detalhes adicionais
+        end
+    end
+    
+    opt Usuário filtra por perfil
+        Usuário->>ReportsScreen: Seleciona perfil diferente
+        ReportsScreen->>ReportsProvider: Recarrega com novo userId
+        activate ReportsProvider
+        ReportsProvider->>DoseEventRepo: Nova consulta filtrada
+        DoseEventRepo-->>ReportsProvider: Novos dados
+        ReportsProvider-->>ReportsScreen: Atualiza interface
+        deactivate ReportsProvider
+    end
+    
+    opt Usuário exporta relatório
+        Usuário->>ReportsScreen: Toca botão de compartilhamento
+        ReportsScreen->>ReportsScreen: Gera texto ou imagem
+        ReportsScreen->>ReportsScreen: Abre seletor de compartilhamento
+        ReportsScreen-->>Usuário: Sistema exibe apps disponíveis
+    end
+    
+    Usuário->>ReportsScreen: Toca botão voltar
+    ReportsScreen->>ConfigScreen: Retorna para configurações
+    deactivate ReportsScreen
+```
+
+---
+
+## 6.9. Sequência: Criar Backup Local
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant ConfigScreen as Tela de Configurações
+    participant BackupModal as Modal de Backup
+    participant BackupProvider as Provedor de Backup
+    participant BackupService as Serviço de Backup
+    participant Database as Banco de Dados
+    participant FileSystem as Sistema de Arquivos
+    participant ShareService as Serviço de Compartilhamento
+
+    Usuário->>ConfigScreen: Toca "Backup e Restauração"
+    activate ConfigScreen
+    ConfigScreen->>BackupModal: Exibe modal (70% altura)
+    deactivate ConfigScreen
+    activate BackupModal
+    
+    BackupModal->>BackupModal: Renderiza lista de backups existentes
+    BackupModal-->>Usuário: Mostra seção de backups e botões
+    
+    Usuário->>BackupModal: Toca "Criar Backup"
+    BackupModal->>BackupModal: Exibe modal de escolha
+    BackupModal-->>Usuário: "Backup Local" ou "Compartilhar"
+    
+    alt Usuário escolhe Backup Local
+        Usuário->>BackupModal: Toca "Backup Local"
+        BackupModal->>BackupProvider: Chama createLocalBackup()
+        activate BackupProvider
+        BackupProvider->>BackupProvider: Atualiza estado (isBackingUp=true)
+        BackupProvider-->>BackupModal: Reconstrói interface
+        BackupModal->>BackupModal: Exibe indicador de progresso
+        
+        BackupProvider->>BackupService: Executa exportBackupToFile()
+        activate BackupService
+        
+        BackupService->>BackupService: Obtém versão do app
+        BackupService->>BackupService: Captura timestamp
+        
+        BackupService->>Database: Consulta tabela users
+        activate Database
+        Database-->>BackupService: Lista de perfis
+        BackupService->>Database: Consulta tabela prescriptions
+        Database-->>BackupService: Lista de medicamentos
+        BackupService->>Database: Consulta tabela user_settings
+        Database-->>BackupService: Lista de configurações
+        BackupService->>Database: Consulta tabela dose_events
+        Database-->>BackupService: Lista de doses
+        deactivate Database
+        
+        BackupService->>BackupService: Converte para objetos de backup
+        BackupService->>BackupService: Serializa para JSON
+        Note over BackupService: Gera string JSON completa<br/>com todos os dados
+        
+        BackupService->>FileSystem: Obtém diretório de documentos
+        activate FileSystem
+        FileSystem-->>BackupService: Caminho do diretório
+        BackupService->>FileSystem: Cria arquivo com nome único
+        Note over FileSystem: checkpills_backup_[timestamp].json
+        BackupService->>FileSystem: Escreve string JSON
+        FileSystem-->>BackupService: Arquivo criado com sucesso
+        deactivate FileSystem
+        
+        BackupService-->>BackupProvider: Retorna objeto File
+        deactivate BackupService
+        
+        BackupProvider->>BackupProvider: Atualiza estado (isBackingUp=false)
+        BackupProvider->>BackupProvider: Recarrega lista de backups
+        BackupProvider-->>BackupModal: Notifica conclusão
+        deactivate BackupProvider
+        
+        BackupModal->>BackupModal: Oculta indicador
+        BackupModal->>BackupModal: Atualiza lista com novo backup
+        BackupModal-->>Usuário: Exibe SnackBar verde "Backup criado"
+        
+    else Usuário escolhe Compartilhar
+        Usuário->>BackupModal: Toca "Compartilhar Backup"
+        BackupModal->>BackupProvider: Chama createAndShareBackup()
+        activate BackupProvider
+        BackupProvider->>BackupService: Executa shareBackup()
+        activate BackupService
+        
+        BackupService->>BackupService: Cria arquivo (processo anterior)
+        BackupService->>ShareService: Invoca shareXFiles()
+        activate ShareService
+        Note over ShareService: Prepara arquivo para compartilhamento<br/>com assunto e texto descritivo
+        ShareService-->>Usuário: Abre seletor nativo
+        deactivate ShareService
+        
+        Usuário->>Usuário: Escolhe app de destino
+        Note over Usuário: WhatsApp, Email, Drive, etc
+        
+        BackupService-->>BackupProvider: Compartilhamento iniciado
+        deactivate BackupService
+        BackupProvider-->>BackupModal: Operação concluída
+        deactivate BackupProvider
+        
+        BackupModal-->>Usuário: Arquivo disponibilizado
+    end
+    
+    deactivate BackupModal
+```
+
+---
+
+## 6.10. Sequência: Restaurar Backup
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant BackupModal as Modal de Backup
+    participant FilePicker as Seletor de Arquivos
+    participant BackupProvider as Provedor de Backup
+    participant BackupService as Serviço de Backup
+    participant Database as Banco de Dados
+    participant SharedPrefs as SharedPreferences
+    participant MainScreen as Tela Principal
+
+    Usuário->>BackupModal: Toca "Procurar Arquivo"
+    activate BackupModal
+    BackupModal->>FilePicker: Abre seletor nativo
+    activate FilePicker
+    Note over FilePicker: Filtro: apenas arquivos .json
+    FilePicker-->>Usuário: Exibe arquivos disponíveis
+    
+    Usuário->>FilePicker: Seleciona arquivo de backup
+    FilePicker-->>BackupModal: Retorna caminho do arquivo
+    deactivate FilePicker
+    
+    BackupModal->>BackupService: Lê e valida arquivo
+    activate BackupService
+    BackupService->>BackupService: Lê conteúdo JSON
+    BackupService->>BackupService: Decodifica JSON
+    BackupService->>BackupService: Cria objeto BackupData
+    
+    BackupService->>BackupService: Valida integridade
+    Note over BackupService: Verifica estrutura<br/>Valida chaves estrangeiras<br/>Confirma consistência
+    
+    alt Arquivo válido
+        BackupService-->>BackupModal: Validação OK
+        deactivate BackupService
+        
+        BackupModal->>BackupModal: Exibe diálogo de confirmação
+        Note over BackupModal: Mostra estatísticas do backup<br/>Avisa sobre substituição de dados
+        BackupModal-->>Usuário: Aguarda confirmação
+        
+        alt Usuário confirma
+            Usuário->>BackupModal: Toca "Restaurar"
+            BackupModal->>BackupProvider: Chama restoreFromSpecificFile()
+            activate BackupProvider
+            BackupProvider->>BackupProvider: Atualiza estado (isRestoring=true)
+            BackupProvider-->>BackupModal: Reconstrói interface
+            BackupModal->>BackupModal: Exibe indicador de progresso
+            
+            BackupProvider->>SharedPrefs: Salva estado atual
+            activate SharedPrefs
+            Note over SharedPrefs: Preserva flags:<br/>- home_tutorial_concluido<br/>- onboarding_concluido
+            SharedPrefs-->>BackupProvider: Estado salvo
+            deactivate SharedPrefs
+            
+            BackupProvider->>BackupService: Executa _restoreBackup()
+            activate BackupService
+            BackupService->>Database: Inicia transação
+            activate Database
+            
+            Database->>Database: DELETE FROM dose_events
+            Database->>Database: DELETE FROM prescriptions
+            Database->>Database: DELETE FROM user_settings
+            Database->>Database: DELETE FROM users
+            Note over Database: Remove todos os dados<br/>em ordem reversa
+            
+            loop Para cada tabela do backup
+                BackupService->>Database: INSERT registros
+                Note over Database: Insere com IDs originais<br/>preservando chaves
+            end
+            
+            Database->>Database: Valida integridade referencial
+            Database->>Database: Commit da transação
+            Database-->>BackupService: Restauração concluída
+            deactivate Database
+            deactivate BackupService
+            
+            BackupProvider->>SharedPrefs: Restaura flags preservadas
+            activate SharedPrefs
+            SharedPrefs-->>BackupProvider: Flags restauradas
+            deactivate SharedPrefs
+            
+            BackupProvider->>BackupProvider: Atualiza estado (isRestoring=false)
+            BackupProvider-->>BackupModal: Notifica conclusão
+            deactivate BackupProvider
+            
+            BackupModal->>MainScreen: Navega para tela inicial
+            activate MainScreen
+            MainScreen->>MainScreen: Recarrega todos os providers
+            MainScreen-->>Usuário: Exibe SnackBar verde "Restauração OK"
+            deactivate MainScreen
+            
+        else Usuário cancela
+            Usuário->>BackupModal: Toca "Cancelar"
+            BackupModal-->>Usuário: Fecha diálogo sem ação
+        end
+        
+    else Arquivo inválido
+        BackupService-->>BackupModal: Erro de validação
+        BackupModal-->>Usuário: Exibe SnackBar vermelho com erro
+    end
+    
+    deactivate BackupModal
+```
+
+---
+
+## 6.11. Sequência: Reinicializar Aplicativo
+
+```mermaid
+sequenceDiagram
+    actor Usuário
+    participant ConfigScreen as Tela de Configurações
+    participant UserProvider as Provedor de Usuários
+    participant Database as Banco de Dados
+    participant SharedPrefs as SharedPreferences
+    participant AppInitializer as Inicializador
+    participant OnboardingScreen as Tela de Onboarding
+
+    Usuário->>ConfigScreen: Toca "Reiniciar Aplicativo" (vermelho)
+    activate ConfigScreen
+    ConfigScreen->>ConfigScreen: Exibe diálogo de confirmação
+    Note over ConfigScreen: Lista completa de dados<br/>que serão perdidos<br/>Aviso de irreversibilidade
+    ConfigScreen-->>Usuário: Aguarda confirmação
+    
+    alt Usuário confirma
+        Usuário->>ConfigScreen: Toca "Reiniciar Tudo"
+        ConfigScreen->>ConfigScreen: Fecha diálogo
+        ConfigScreen->>ConfigScreen: Atualiza estado (isResetting=true)
+        ConfigScreen->>ConfigScreen: Exibe tela de carregamento
+        Note over ConfigScreen: CircularProgressIndicator<br/>"Reiniciando aplicativo..."
+        
+        ConfigScreen->>UserProvider: Chama resetApp()
+        activate UserProvider
+        
+        UserProvider->>Database: Executa resetDatabase()
+        activate Database
+        Database->>Database: Inicia transação
+        Database->>Database: DELETE FROM dose_events
+        Database->>Database: DELETE FROM prescriptions  
+        Database->>Database: DELETE FROM user_settings
+        Database->>Database: DELETE FROM users
+        Note over Database: Remove todos os registros<br/>mantém estrutura das tabelas
+        Database->>Database: Commit da transação
+        Database-->>UserProvider: Banco limpo
+        deactivate Database
+        
+        UserProvider->>SharedPrefs: Remove chaves específicas
+        activate SharedPrefs
+        SharedPrefs->>SharedPrefs: remove('last_active_user_id')
+        SharedPrefs->>SharedPrefs: remove('onboarding_concluido')
+        SharedPrefs->>SharedPrefs: remove('home_tutorial_concluido')
+        SharedPrefs-->>UserProvider: Preferências limpas
+        deactivate SharedPrefs
+        
+        UserProvider->>UserProvider: Aguarda 500ms
+        Note over UserProvider: Garante conclusão de I/O
+        UserProvider-->>ConfigScreen: Reset concluído
+        deactivate UserProvider
+        
+        ConfigScreen->>AppInitializer: Navega para MyApp (root)
+        Note over ConfigScreen,AppInitializer: pushAndRemoveUntil()<br/>Remove todas as rotas
+        activate AppInitializer
+        
+        AppInitializer->>AppInitializer: Re-executa inicialização
+        AppInitializer->>UserProvider: Aguarda initializationDone
+        activate UserProvider
+        UserProvider->>Database: watchAllUsers()
+        activate Database
+        Database-->>UserProvider: Lista vazia
+        deactivate Database
+        UserProvider-->>AppInitializer: Completer.complete()
+        deactivate UserProvider
+        
+        AppInitializer->>SharedPrefs: Verifica 'onboarding_concluido'
+        activate SharedPrefs
+        SharedPrefs-->>AppInitializer: null (chave removida)
+        deactivate SharedPrefs
+        Note over AppInitializer: null ?? false = false
+        
+        AppInitializer->>AppInitializer: Define status = onboarding
+        AppInitializer->>OnboardingScreen: Renderiza tela inicial
+        deactivate AppInitializer
+        activate OnboardingScreen
+        
+        OnboardingScreen-->>Usuário: Exibe tutorial de boas-vindas
+        Note over OnboardingScreen: Sequência de 4 telas:<br/>1. Boas-vindas<br/>2. Cadastro medicamentos<br/>3. Lembretes<br/>4. Nome do perfil
+        
+        loop Navegação pelas telas
+            Usuário->>OnboardingScreen: Navega ou pula
+            OnboardingScreen-->>Usuário: Exibe próxima tela
+        end
+        
+        Usuário->>OnboardingScreen: Preenche nome do perfil
+        Usuário->>OnboardingScreen: Toca "Concluir"
+        
+        OnboardingScreen->>UserProvider: Cria primeiro perfil
+        activate UserProvider
+        UserProvider->>Database: addUser(nome)
+        Database-->>UserProvider: Perfil criado
+        UserProvider-->>OnboardingScreen: Sucesso
+        deactivate UserProvider
+        
+        OnboardingScreen->>SharedPrefs: Marca onboarding_concluido=true
+        SharedPrefs-->>OnboardingScreen: Flag salva
+        
+        OnboardingScreen->>AppInitializer: Callback onFinish()
+        activate AppInitializer
+        AppInitializer->>AppInitializer: Atualiza status = home
+        AppInitializer->>MainScreen: Renderiza tela inicial
+        activate MainScreen
+        MainScreen-->>Usuário: Exibe app reiniciado (estado inicial)
+        deactivate MainScreen
+        deactivate AppInitializer
+        deactivate OnboardingScreen
+        
+    else Usuário cancela
+        Usuário->>ConfigScreen: Toca "Cancelar"
+        ConfigScreen-->>Usuário: Fecha diálogo sem ação
+    end
+    
+    deactivate ConfigScreen
+```
+
 ---
 
 
