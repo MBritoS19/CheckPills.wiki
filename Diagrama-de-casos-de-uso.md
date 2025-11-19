@@ -4,16 +4,12 @@ Os casos de uso descrevem as interações do usuário com o sistema CheckPills p
 
 ```mermaid
 flowchart TB
-    %% Estilo geral
-    classDef titulo fill=#1e1e1e,stroke=#fff,stroke-width=1px,color=#fff,font-size=16px,font-weight=bold;
-    classDef caso fill=#2b2b2b,stroke=#6a6a6a,stroke-width=1px,color=#fff,rx=6,ry=6;
 
+    %% ---------- Atores ----------
     Usuario((Usuário))
-    class Usuario titulo;
 
-    %% --- Módulos ---
-    
-    subgraph Medicamentos[Gerenciamento de Medicamentos]
+    %% ---------- Módulo Medicamentos ----------
+    subgraph Medicamentos [Gerenciamento de Medicamentos]
         direction TB
         UC01[UC01: Cadastrar Medicamento]
         UC02[UC02: Editar Medicamento]
@@ -22,7 +18,8 @@ flowchart TB
         UC05[UC05: Compartilhar Informações]
     end
 
-    subgraph Perfis[Gerenciamento de Perfis]
+    %% ---------- Módulo Perfis ----------
+    subgraph Perfis [Gerenciamento de Perfis]
         direction TB
         UC06[UC06: Criar Perfil]
         UC07[UC07: Editar Perfil]
@@ -30,21 +27,24 @@ flowchart TB
         UC09[UC09: Trocar Perfil Ativo]
     end
 
-    subgraph Doses[Acompanhamento de Doses]
+    %% ---------- Módulo Doses ----------
+    subgraph Doses [Acompanhamento de Doses]
         direction TB
         UC10[UC10: Marcar Dose Tomada]
         UC11[UC11: Marcar Dose Pulada]
         UC12[UC12: Reagendar Dose]
     end
 
-    subgraph Config[Configurações e Personalização]
+    %% ---------- Configurações ----------
+    subgraph Config [Configurações e Personalização]
         direction TB
         UC13[UC13: Configurar Tema]
         UC14[UC14: Configurar Lembretes de Estoque]
         UC15[UC15: Visualizar Onboarding]
     end
 
-    subgraph Sistema[Funções do Sistema]
+    %% ---------- Sistema ----------
+    subgraph Sistema [Funções do Sistema]
         direction TB
         UC16[UC16: Relatório de Histórico]
         UC17[UC17: Criar Backup]
@@ -52,7 +52,7 @@ flowchart TB
         UC19[UC19: Reinicializar Aplicativo]
     end
 
-    %% Ligações
+    %% ---------- Ligações ----------
     Usuario --> UC01
     Usuario --> UC02
     Usuario --> UC03
@@ -77,21 +77,14 @@ flowchart TB
     Usuario --> UC18
     Usuario --> UC19
 
-    %% Relações
-    UC02 -.->|extends| UC01
-    UC03 -.->|requires| UC04
-    UC05 -.->|requires| UC04
-    UC08 -.->|requires| UC09
-    UC10 -.->|requires| UC04
-    UC11 -.->|requires| UC04
-    UC12 -.->|extends| UC11
-
-    %% Classes
-    class UC01,UC02,UC03,UC04,UC05 caso;
-    class UC06,UC07,UC08,UC09 caso;
-    class UC10,UC11,UC12 caso;
-    class UC13,UC14,UC15 caso;
-    class UC16,UC17,UC18,UC19 caso;
+    %% ---------- Relações Entre Casos ----------
+    UC02 -.-> UC01
+    UC03 -.-> UC04
+    UC05 -.-> UC04
+    UC08 -.-> UC09
+    UC10 -.-> UC04
+    UC11 -.-> UC04
+    UC12 -.-> UC11
 ```
 
 ## 1.1. Atores
