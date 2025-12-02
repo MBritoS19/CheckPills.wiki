@@ -5,74 +5,83 @@ Os casos de uso descrevem as interações do usuário com o sistema CheckPills p
 ```mermaid
 flowchart LR
 
-%% ================== ATORES ==================
-    U[["🎭 Usuário"]]
+%% ======== Atores ========
+U[["<div style='text-align:center'>
+🧍<br>Usuário
+</div>"]]
 
-%% ================== SISTEMA ==================
-    subgraph S["Sistema de Gerenciamento de Medicamentos"]
-        direction TB
+%% ======== Sistema ========
+subgraph S[" "]
+direction TB
 
-        UC01(("Cadastrar Medicamento"))
-        UC02(("Editar Medicamento"))
-        UC03(("Excluir Medicamento"))
-        UC04(("Visualizar Lista de Medicamentos"))
-        UC05(("Compartilhar Informações"))
+%% Módulo: Medicamentos
+UC01(("Cadastrar<br>Medicamento"))
+UC02(("Editar<br>Medicamento"))
+UC03(("Excluir<br>Medicamento"))
+UC04(("Visualizar Lista<br>de Medicamentos"))
+UC05(("Compartilhar<br>Informações"))
 
-        UC06(("Criar Perfil"))
-        UC07(("Editar Perfil"))
-        UC08(("Excluir Perfil"))
-        UC09(("Trocar Perfil Ativo"))
+%% Módulo: Perfis
+UC06(("Criar Perfil"))
+UC07(("Editar Perfil"))
+UC08(("Excluir Perfil"))
+UC09(("Trocar Perfil<br>Ativo"))
 
-        UC10(("Marcar Dose Tomada"))
-        UC11(("Marcar Dose Pulada"))
-        UC12(("Reagendar Dose"))
+%% Módulo: Doses
+UC10(("Marcar Dose<br>Tomada"))
+UC11(("Marcar Dose<br>Pulada"))
+UC12(("Reagendar Dose"))
 
-        UC13(("Configurar Tema"))
-        UC14(("Configurar Lembretes de Estoque"))
-        UC15(("Visualizar Onboarding"))
+%% Configurações
+UC13(("Configurar Tema"))
+UC14(("Configurar Lembretes<br>de Estoque"))
+UC15(("Visualizar Onboarding"))
 
-        UC16(("Relatório de Histórico"))
-        UC17(("Criar Backup"))
-        UC18(("Restaurar Backup"))
-        UC19(("Reinicializar Aplicativo"))
-    end
+%% Sistema
+UC16(("Relatório<br>de Histórico"))
+UC17(("Criar Backup"))
+UC18(("Restaurar Backup"))
+UC19(("Reinicializar<br>Aplicativo"))
 
-%% ================== ASSOCIAÇÕES ==================
-    U --> UC01
-    U --> UC02
-    U --> UC03
-    U --> UC04
-    U --> UC05
+end
 
-    U --> UC06
-    U --> UC07
-    U --> UC08
-    U --> UC09
 
-    U --> UC10
-    U --> UC11
-    U --> UC12
+%% ======== Associações (Linhas sólidas) ========
+U --> UC01
+U --> UC02
+U --> UC03
+U --> UC04
+U --> UC05
 
-    U --> UC13
-    U --> UC14
-    U --> UC15
+U --> UC06
+U --> UC07
+U --> UC08
+U --> UC09
 
-    U --> UC16
-    U --> UC17
-    U --> UC18
-    U --> UC19
+U --> UC10
+U --> UC11
+U --> UC12
 
-%% ================== RELAÇÕES UML (incluindo/estendendo) ==================
-    UC02 -.->|"<<include>>"| UC01
-    UC03 -.->|"<<include>>"| UC04
-    UC05 -.->|"<<include>>"| UC04
+U --> UC13
+U --> UC14
+U --> UC15
 
-    UC08 -.->|"<<extend>>"| UC09
+U --> UC16
+U --> UC17
+U --> UC18
+U --> UC19
 
-    UC10 -.->|"<<include>>"| UC04
-    UC11 -.->|"<<include>>"| UC04
+%% ======== include / extend (linhas tracejadas) ========
+UC02 -.->|"<<include>>"| UC01
+UC03 -.->|"<<include>>"| UC04
+UC05 -.->|"<<include>>"| UC04
 
-    UC12 -.->|"<<extend>>"| UC11
+UC08 -.->|"<<extend>>"| UC09
+
+UC10 -.->|"<<include>>"| UC04
+UC11 -.->|"<<include>>"| UC04
+
+UC12 -.->|"<<extend>>"| UC11
 
 ```
 
