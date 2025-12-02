@@ -3,72 +3,76 @@
 Os casos de uso descrevem as interações do usuário com o sistema CheckPills para gerenciamento de medicamentos por múltiplos perfis.
 
 ```mermaid
-usecaseDiagram
-actor Usuario as U
+flowchart LR
 
-rectangle "Sistema de Gerenciamento de Medicamentos" {
+%% ================== ATORES ==================
+    U[["🎭 Usuário"]]
 
-    (Cadastrar Medicamento) as UC01
-    (Editar Medicamento) as UC02
-    (Excluir Medicamento) as UC03
-    (Visualizar Lista de Medicamentos) as UC04
-    (Compartilhar Informações) as UC05
+%% ================== SISTEMA ==================
+    subgraph S["Sistema de Gerenciamento de Medicamentos"]
+        direction TB
 
-    (Criar Perfil) as UC06
-    (Editar Perfil) as UC07
-    (Excluir Perfil) as UC08
-    (Trocar Perfil Ativo) as UC09
+        UC01(("Cadastrar Medicamento"))
+        UC02(("Editar Medicamento"))
+        UC03(("Excluir Medicamento"))
+        UC04(("Visualizar Lista de Medicamentos"))
+        UC05(("Compartilhar Informações"))
 
-    (Marcar Dose Tomada) as UC10
-    (Marcar Dose Pulada) as UC11
-    (Reagendar Dose) as UC12
+        UC06(("Criar Perfil"))
+        UC07(("Editar Perfil"))
+        UC08(("Excluir Perfil"))
+        UC09(("Trocar Perfil Ativo"))
 
-    (Configurar Tema) as UC13
-    (Configurar Lembretes de Estoque) as UC14
-    (Visualizar Onboarding) as UC15
+        UC10(("Marcar Dose Tomada"))
+        UC11(("Marcar Dose Pulada"))
+        UC12(("Reagendar Dose"))
 
-    (Relatório de Histórico) as UC16
-    (Criar Backup) as UC17
-    (Restaurar Backup) as UC18
-    (Reinicializar Aplicativo) as UC19
+        UC13(("Configurar Tema"))
+        UC14(("Configurar Lembretes de Estoque"))
+        UC15(("Visualizar Onboarding"))
 
-}
+        UC16(("Relatório de Histórico"))
+        UC17(("Criar Backup"))
+        UC18(("Restaurar Backup"))
+        UC19(("Reinicializar Aplicativo"))
+    end
 
-U --> UC01
-U --> UC02
-U --> UC03
-U --> UC04
-U --> UC05
+%% ================== ASSOCIAÇÕES ==================
+    U --> UC01
+    U --> UC02
+    U --> UC03
+    U --> UC04
+    U --> UC05
 
-U --> UC06
-U --> UC07
-U --> UC08
-U --> UC09
+    U --> UC06
+    U --> UC07
+    U --> UC08
+    U --> UC09
 
-U --> UC10
-U --> UC11
-U --> UC12
+    U --> UC10
+    U --> UC11
+    U --> UC12
 
-U --> UC13
-U --> UC14
-U --> UC15
+    U --> UC13
+    U --> UC14
+    U --> UC15
 
-U --> UC16
-U --> UC17
-U --> UC18
-U --> UC19
+    U --> UC16
+    U --> UC17
+    U --> UC18
+    U --> UC19
 
-' Relações UML válidas
-UC02 ..> UC01 : <<include>>
-UC03 ..> UC04 : <<include>>
-UC05 ..> UC04 : <<include>>
+%% ================== RELAÇÕES UML (incluindo/estendendo) ==================
+    UC02 -.->|"<<include>>"| UC01
+    UC03 -.->|"<<include>>"| UC04
+    UC05 -.->|"<<include>>"| UC04
 
-UC08 ..> UC09 : <<extend>>
+    UC08 -.->|"<<extend>>"| UC09
 
-UC10 ..> UC04 : <<include>>
-UC11 ..> UC04 : <<include>>
+    UC10 -.->|"<<include>>"| UC04
+    UC11 -.->|"<<include>>"| UC04
 
-UC12 ..> UC11 : <<extend>>
+    UC12 -.->|"<<extend>>"| UC11
 
 ```
 
