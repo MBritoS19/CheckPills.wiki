@@ -3,88 +3,73 @@
 Os casos de uso descrevem as interações do usuário com o sistema CheckPills para gerenciamento de medicamentos por múltiplos perfis.
 
 ```mermaid
-flowchart TB
+usecaseDiagram
+actor Usuario as U
 
-    %% ---------- Atores ----------
-    Usuario((Usuário))
+rectangle "Sistema de Gerenciamento de Medicamentos" {
 
-    %% ---------- Módulo Medicamentos ----------
-    subgraph Medicamentos [Gerenciamento de Medicamentos]
-        direction TB
-        UC01[UC01: Cadastrar Medicamento]
-        UC02[UC02: Editar Medicamento]
-        UC03[UC03: Excluir Medicamento]
-        UC04[UC04: Visualizar Lista de Medicamentos]
-        UC05[UC05: Compartilhar Informações]
-    end
+    (Cadastrar Medicamento) as UC01
+    (Editar Medicamento) as UC02
+    (Excluir Medicamento) as UC03
+    (Visualizar Lista de Medicamentos) as UC04
+    (Compartilhar Informações) as UC05
 
-    %% ---------- Módulo Perfis ----------
-    subgraph Perfis [Gerenciamento de Perfis]
-        direction TB
-        UC06[UC06: Criar Perfil]
-        UC07[UC07: Editar Perfil]
-        UC08[UC08: Excluir Perfil]
-        UC09[UC09: Trocar Perfil Ativo]
-    end
+    (Criar Perfil) as UC06
+    (Editar Perfil) as UC07
+    (Excluir Perfil) as UC08
+    (Trocar Perfil Ativo) as UC09
 
-    %% ---------- Módulo Doses ----------
-    subgraph Doses [Acompanhamento de Doses]
-        direction TB
-        UC10[UC10: Marcar Dose Tomada]
-        UC11[UC11: Marcar Dose Pulada]
-        UC12[UC12: Reagendar Dose]
-    end
+    (Marcar Dose Tomada) as UC10
+    (Marcar Dose Pulada) as UC11
+    (Reagendar Dose) as UC12
 
-    %% ---------- Configurações ----------
-    subgraph Config [Configurações e Personalização]
-        direction TB
-        UC13[UC13: Configurar Tema]
-        UC14[UC14: Configurar Lembretes de Estoque]
-        UC15[UC15: Visualizar Onboarding]
-    end
+    (Configurar Tema) as UC13
+    (Configurar Lembretes de Estoque) as UC14
+    (Visualizar Onboarding) as UC15
 
-    %% ---------- Sistema ----------
-    subgraph Sistema [Funções do Sistema]
-        direction TB
-        UC16[UC16: Relatório de Histórico]
-        UC17[UC17: Criar Backup]
-        UC18[UC18: Restaurar Backup]
-        UC19[UC19: Reinicializar Aplicativo]
-    end
+    (Relatório de Histórico) as UC16
+    (Criar Backup) as UC17
+    (Restaurar Backup) as UC18
+    (Reinicializar Aplicativo) as UC19
 
-    %% ---------- Ligações ----------
-    Usuario --> UC01
-    Usuario --> UC02
-    Usuario --> UC03
-    Usuario --> UC04
-    Usuario --> UC05
+}
 
-    Usuario --> UC06
-    Usuario --> UC07
-    Usuario --> UC08
-    Usuario --> UC09
+U --> UC01
+U --> UC02
+U --> UC03
+U --> UC04
+U --> UC05
 
-    Usuario --> UC10
-    Usuario --> UC11
-    Usuario --> UC12
+U --> UC06
+U --> UC07
+U --> UC08
+U --> UC09
 
-    Usuario --> UC13
-    Usuario --> UC14
-    Usuario --> UC15
+U --> UC10
+U --> UC11
+U --> UC12
 
-    Usuario --> UC16
-    Usuario --> UC17
-    Usuario --> UC18
-    Usuario --> UC19
+U --> UC13
+U --> UC14
+U --> UC15
 
-    %% ---------- Relações Entre Casos ----------
-    UC02 -.-> UC01
-    UC03 -.-> UC04
-    UC05 -.-> UC04
-    UC08 -.-> UC09
-    UC10 -.-> UC04
-    UC11 -.-> UC04
-    UC12 -.-> UC11
+U --> UC16
+U --> UC17
+U --> UC18
+U --> UC19
+
+' Relações UML válidas
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC04 : <<include>>
+UC05 ..> UC04 : <<include>>
+
+UC08 ..> UC09 : <<extend>>
+
+UC10 ..> UC04 : <<include>>
+UC11 ..> UC04 : <<include>>
+
+UC12 ..> UC11 : <<extend>>
+
 ```
 
 ## 1.1. Atores
